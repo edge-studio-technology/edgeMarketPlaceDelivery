@@ -187,7 +187,9 @@ export function createRelay(deps: RelayDeps) {
         job.upstream?.unpipe(res);
         job.upstream?.destroy();
         if (!res.headersSent) { finish(job); return res.status(403).json({ error: 'access_denied', reason }); }
-        if (!res.writableEnded) res.end(`event: end\ndata: ${JSON.stringify({ reason })}\n\n`);
+        // The blank lines first: if the cut lands in the middle of a batch, they close that half-sent event, so
+        // the notice arrives as its own event. (The half batch fails the buyer's fingerprint check.)
+        if (!res.writableEnded) res.end(`\n\nevent: end\ndata: ${JSON.stringify({ reason })}\n\n`);
       };
       // A relayed stream is asked about again on a timer here too, so revocation also cuts it at the relay.
       if (kind === 'streams') {

@@ -193,6 +193,56 @@ describe('second review: holes left by the first round of fixes', () => {
   });
 });
 
+describe('third review', () => {
+  it('a download made of very many pieces is either refused up front or counted: bytes already sent are never forgotten', async () => {
+    const f = join(dir, 'pieces.bin'); const bytes = randomBytes(13_000); writeFileSync(f, bytes);
+    const s = await seller(undefined, { files: { 'L-P': f } });
+    const got = Buffer.alloc(13_000);
+    let refused = 0;
+    // 130 pieces of 100 bytes: the even-numbered ones first (65 separate pieces), then the odd ones.
+    for (const parity of [0, 1]) for (let i = parity; i < 130; i += 2) {
+      const res = await fetch(`${s.origin}/files/L-P`, as('token-A', { Range: `bytes=${i * 100}-${i * 100 + 99}` }));
+      if (res.status === 206) Buffer.from(await res.arrayBuffer()).copy(got, i * 100); else { refused++; expect([res.status, await res.json()]).toEqual([429, { error: 'too_many_ranges' }]); }
+    }
+    // The 65th separate piece was refused, so this buyer does not hold the whole file through that route...
+    expect(refused).toBeGreaterThan(0);
+    expect(got.equals(bytes)).toBe(false);
+    expect(s.m.confirmed).toEqual([]);
+    // ...and what was sent is still on record: fetching the refused piece in a way that joins its neighbours completes it.
+    const rest = await fetch(`${s.origin}/files/L-P`, as('token-A'));
+    expect(rest.status).toBe(200);
+    await rest.arrayBuffer();
+    await until(() => s.m.confirmed.length === 1);
+    expect(s.m.confirmed).toEqual(['token-A']);
+  });
+
+  it('a relay cut that lands in the middle of a batch still delivers the "end" notice as its own event', async () => {
+    const m = fakeMarketplace();
+    // A seller-side service that writes half an event and then stalls.
+    const half = await serve((_req: any, res: any) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' });
+      res.write(': connected\n\nid: 2\nevent: batch\ndata: {"manifest":{"batchId":2},"records":[{"n":2,"pad":"xxxx');
+    });
+    cleanup.push(half.close);
+    const r = await relayFor(m, { PA: half.origin }, { recheckMs: 25 });
+    const res = await fetch(`${r.origin}/p/PA/streams/L-STREAM`, as('token-A'));
+    const reading = readEvents(res, (e) => e.some((x) => x.event === 'end'), 3000);
+    await quiet(100);
+    m.entitled.delete('token-A');
+    const events = await reading;
+    expect([events.at(-1)!.event, JSON.parse(events.at(-1)!.data)]).toEqual(['end', { reason: 'not_entitled' }]);
+  });
+
+  it('stream connection places are counted per purchase, not per link', async () => {
+    const m = fakeMarketplace();
+    const link = (n: number) => `${Buffer.from(JSON.stringify({ entitlementId: 'ent-9', n })).toString('base64url')}.${'s'.repeat(40)}${n}`;
+    for (let n = 1; n <= 3; n++) m.entitled.add(link(n));
+    const s = await seller(m, { maxStreams: 2 });
+    const open = [await fetch(`${s.origin}/streams/L-STREAM`, as(link(1))), await fetch(`${s.origin}/streams/L-STREAM`, as(link(2)))];
+    expect([...open.map((x) => x.status), (await fetch(`${s.origin}/streams/L-STREAM`, as(link(3)))).status]).toEqual([200, 200, 429]);
+  });
+});
+
 describe('review: the relay never hands a credential to the wrong seller', () => {
   it('a listing of seller PB requested through seller PA is refused at the relay; PA\'s agent never sees the credential', async () => {
     const m = fakeMarketplace();

@@ -19,6 +19,8 @@ import { batchBytes, manifestOf, type StreamSource } from './stream.js';
 
 export const MAX_FILE_BYTES = 100 * 1024 * 1024; // approved limit: 100 MB per file (TC-FR16-08)
 const MAX_STREAM_BUFFER = 4 * 1024 * 1024; // a buyer who does not read falls this far behind, then is disconnected
+const MAX_PIECES = 64; // separate pieces of one file a purchase may be holding; far more than a real download makes
+const COVERAGE_KEPT_MS = 24 * 3_600_000; // how long parts received are remembered towards a complete delivery
 const PENDING_ACK_MS = 10 * 60_000; // how long a relayed delivery waits for the relay's confirmation
 
 export interface PublishedFile { path: string; fingerprint: string } // fingerprint: SHA3-256 hex, as attested
@@ -78,22 +80,28 @@ export function createPublisher(deps: PublisherDeps) {
     try { const id = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')).entitlementId; if (typeof id === 'string' && id) return `purchase:${id}`; } catch { /* not that format */ }
     return `link:${token}`;
   };
-  const received = new Map<string, { ranges: [number, number][]; at: number }>();
+  // Kept in memory only (this service stores nothing): after a restart, or a day without activity, parts already
+  // received no longer count and the buyer's next complete download does.
+  const received = new Map<string, { ranges: [number, number][]; at: number; size: number }>();
+  const coverageKey = (token: string, listingId: string) => `${listingId}\n${purchaseOf(token)}`;
+  // Would this range be one separate piece too many? Asked BEFORE serving, so bytes are never sent and then forgotten.
+  function tooManyPieces(token: string, listingId: string, start: number, end: number) {
+    const ranges = received.get(coverageKey(token, listingId))?.ranges ?? [];
+    return ranges.length >= MAX_PIECES && !ranges.some(([a, b]) => !(b + 1 < start || a > end + 1));
+  }
   function delivered(token: string, listingId: string, start: number, end: number, size: number) {
-    const key = `${listingId}\n${purchaseOf(token)}`;
+    const key = coverageKey(token, listingId);
     const now = Date.now();
-    if (received.size > 1000) for (const [k, v] of received) if (now - v.at > 60 * 60_000) received.delete(k); // credentials live minutes
+    for (const [k, v] of received) if (now - v.at > COVERAGE_KEPT_MS) received.delete(k);
+    if (received.get(key) && received.get(key)!.size !== size) received.delete(key); // the file was replaced: old parts are of another file
     const merged: [number, number][] = [];
     let [s, e] = [start, end];
     for (const [a, b] of (received.get(key)?.ranges ?? []).sort((x, y) => x[0] - y[0])) {
       if (b + 1 < s || a > e + 1) merged.push([a, b]); else { s = Math.min(s, a); e = Math.max(e, b); }
     }
     merged.push([s, e]);
-    // >= : if the file has become shorter since an earlier part, what was received still covers all of it.
     if (s === 0 && e >= size - 1) { received.delete(key); report(deps.marketplace.confirm(token)); }
-    // Far more separate pieces than any real download makes: forget them rather than keep growing.
-    else if (merged.length > 64) received.delete(key);
-    else received.set(key, { ranges: merged, at: now });
+    else received.set(key, { ranges: merged, at: now, size });
   }
   // Relayed deliveries that have left this machine but are not yet confirmed by the relay, by relay job id.
   const awaitingAck = new Map<string, { done: () => void; timer: NodeJS.Timeout }>();
@@ -119,6 +127,7 @@ export function createPublisher(deps: PublisherDeps) {
       if (start > end || start >= size) return res.status(416).set('Content-Range', `bytes */${size}`).end();
       res.status(206).set('Content-Range', `bytes ${start}-${end}/${size}`);
     }
+    if (tooManyPieces(token, listingId, start, end)) return res.status(429).json({ error: 'too_many_ranges' });
     const expected = end - start + 1;
     res.set({
       'Content-Type': 'application/octet-stream', 'Content-Length': String(expected), 'Accept-Ranges': 'bytes',
@@ -163,12 +172,13 @@ export function createPublisher(deps: PublisherDeps) {
   // { manifest, records } where manifest.fingerprint covers exactly the text of `records` (see src/stream.ts).
   // A client that reconnects sends Last-Event-ID and gets what it missed; if some of it is no longer held, a
   // "gap" event says which batches are missing (TC-FR17-08).
-  const openStreams = new Map<string, number>(); // credential -> open stream connections
+  const openStreams = new Map<string, number>(); // purchase -> open stream connections (a fresh link is the same purchase)
   app.get('/streams/:listingId', known('stream'), guard, (req: GuardedRequest, res) => {
     const token = req.credential!;
+    const who = purchaseOf(token);
     const source = deps.stream(req.params.listingId)!;
-    if ((openStreams.get(token) ?? 0) >= maxStreams) return res.status(429).json({ error: 'too_many_streams' });
-    openStreams.set(token, (openStreams.get(token) ?? 0) + 1);
+    if ((openStreams.get(who) ?? 0) >= maxStreams) return res.status(429).json({ error: 'too_many_streams' });
+    openStreams.set(who, (openStreams.get(who) ?? 0) + 1);
 
     res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
     res.flushHeaders();
@@ -184,7 +194,9 @@ export function createPublisher(deps: PublisherDeps) {
       if (ended) return;
       res.write(`${id === null ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
       // A buyer who is not reading must not make this machine hold their backlog: they are disconnected and can
-      // reconnect with Last-Event-ID. The replay itself (bounded by what the source holds) is not held against them.
+      // reconnect with Last-Event-ID. The replay itself is not held against them; so the most one connection can
+      // make this machine hold is what the source keeps for replay plus this limit, times the connections allowed
+      // per purchase.
       if (!replaying && res.writableLength > backlog + MAX_STREAM_BUFFER) { cleanup(); res.destroy(); }
     };
 
@@ -216,8 +228,8 @@ export function createPublisher(deps: PublisherDeps) {
       clearInterval(timer);
       clearInterval(keepalive);
       stop();
-      const n = (openStreams.get(token) ?? 1) - 1;
-      if (n > 0) openStreams.set(token, n); else openStreams.delete(token);
+      const n = (openStreams.get(who) ?? 1) - 1;
+      if (n > 0) openStreams.set(who, n); else openStreams.delete(who);
     }
     function end(reason: string) {
       if (ended) return;
