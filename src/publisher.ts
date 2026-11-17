@@ -82,18 +82,20 @@ export function createPublisher(deps: PublisherDeps) {
   };
   // Kept in memory only (this service stores nothing): after a restart, or a day without activity, parts already
   // received no longer count and the buyer's next complete download does.
-  const received = new Map<string, { ranges: [number, number][]; at: number; size: number }>();
+  // `version` is the file's size and attested fingerprint: parts of an earlier version of the file count for nothing.
+  const received = new Map<string, { ranges: [number, number][]; at: number; version: string }>();
   const coverageKey = (token: string, listingId: string) => `${listingId}\n${purchaseOf(token)}`;
   // Would this range be one separate piece too many? Asked BEFORE serving, so bytes are never sent and then forgotten.
-  function tooManyPieces(token: string, listingId: string, start: number, end: number) {
-    const ranges = received.get(coverageKey(token, listingId))?.ranges ?? [];
+  function tooManyPieces(token: string, listingId: string, start: number, end: number, version: string) {
+    const held = received.get(coverageKey(token, listingId));
+    const ranges = held?.version === version ? held.ranges : [];
     return ranges.length >= MAX_PIECES && !ranges.some(([a, b]) => !(b + 1 < start || a > end + 1));
   }
-  function delivered(token: string, listingId: string, start: number, end: number, size: number) {
+  function delivered(token: string, listingId: string, start: number, end: number, size: number, version: string) {
     const key = coverageKey(token, listingId);
     const now = Date.now();
     for (const [k, v] of received) if (now - v.at > COVERAGE_KEPT_MS) received.delete(k);
-    if (received.get(key) && received.get(key)!.size !== size) received.delete(key); // the file was replaced: old parts are of another file
+    if (received.get(key) && received.get(key)!.version !== version) received.delete(key); // the file was replaced: old parts are of another file
     const merged: [number, number][] = [];
     let [s, e] = [start, end];
     for (const [a, b] of (received.get(key)?.ranges ?? []).sort((x, y) => x[0] - y[0])) {
@@ -101,7 +103,7 @@ export function createPublisher(deps: PublisherDeps) {
     }
     merged.push([s, e]);
     if (s === 0 && e >= size - 1) { received.delete(key); report(deps.marketplace.confirm(token)); }
-    else received.set(key, { ranges: merged, at: now, size });
+    else received.set(key, { ranges: merged, at: now, version });
   }
   // Relayed deliveries that have left this machine but are not yet confirmed by the relay, by relay job id.
   const awaitingAck = new Map<string, { done: () => void; timer: NodeJS.Timeout }>();
@@ -127,7 +129,8 @@ export function createPublisher(deps: PublisherDeps) {
       if (start > end || start >= size) return res.status(416).set('Content-Range', `bytes */${size}`).end();
       res.status(206).set('Content-Range', `bytes ${start}-${end}/${size}`);
     }
-    if (tooManyPieces(token, listingId, start, end)) return res.status(429).json({ error: 'too_many_ranges' });
+    const version = `${size}:${file.fingerprint}`;
+    if (tooManyPieces(token, listingId, start, end, version)) return res.status(429).json({ error: 'too_many_ranges' });
     const expected = end - start + 1;
     res.set({
       'Content-Type': 'application/octet-stream', 'Content-Length': String(expected), 'Accept-Ranges': 'bytes',
@@ -145,7 +148,7 @@ export function createPublisher(deps: PublisherDeps) {
     body.on('end', () => { if (sent !== expected) { report(deps.marketplace.reportError(token, 'read_failed')); res.destroy(); } });
     res.on('finish', () => {
       if (sent !== expected) return;
-      const done = () => delivered(token, listingId, start, end, size);
+      const done = () => delivered(token, listingId, start, end, size, version);
       const job = req.headers['x-relay-job'];
       if (!fromRelay(req) || typeof job !== 'string') return done(); // direct: the buyer's connection took every byte
       // Through the relay: these bytes went to the seller's own agent. They count when the relay says the

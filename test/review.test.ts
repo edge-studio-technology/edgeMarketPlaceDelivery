@@ -233,6 +233,31 @@ describe('third review', () => {
     expect([events.at(-1)!.event, JSON.parse(events.at(-1)!.data)]).toEqual(['end', { reason: 'not_entitled' }]);
   });
 
+  it('a replaced file starts afresh: old parts never complete the new file, and never lock the buyer out', async () => {
+    const m = fakeMarketplace();
+    const f = join(dir, 'v.bin'); writeFileSync(f, randomBytes(10_000));
+    let fingerprint = 'a'.repeat(64);
+    const pub = await serve(createPublisher({ marketplace: m.api, file: () => ({ path: f, fingerprint }), stream: () => null }));
+    cleanup.push(pub.close);
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: 'bytes=0-4999' }))).arrayBuffer(); // first half of version 1
+    // The seller republishes a file of the same size (a new fingerprint). The second half of it does not make a delivery.
+    writeFileSync(f, randomBytes(10_000)); fingerprint = 'b'.repeat(64);
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: 'bytes=5000-9999' }))).arrayBuffer();
+    await quiet(50);
+    expect(m.confirmed).toEqual([]);
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: 'bytes=0-4999' }))).arrayBuffer();
+    await until(() => m.confirmed.length === 1);
+    expect(m.confirmed).toEqual(['token-A']);
+    // 64 scattered pieces of a big file, then the file is replaced by a smaller one: the buyer is not refused.
+    writeFileSync(f, randomBytes(20_000)); fingerprint = 'c'.repeat(64);
+    for (let i = 0; i < 64; i++) await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: `bytes=${10_000 + i * 100}-${10_000 + i * 100 + 49}` }))).arrayBuffer();
+    writeFileSync(f, randomBytes(5_000)); fingerprint = 'd'.repeat(64);
+    const whole = await fetch(`${pub.origin}/files/L`, as('token-A'));
+    expect([whole.status, (await whole.arrayBuffer()).byteLength]).toEqual([200, 5_000]);
+    await until(() => m.confirmed.length === 2);
+    expect(m.confirmed).toHaveLength(2);
+  });
+
   it('stream connection places are counted per purchase, not per link', async () => {
     const m = fakeMarketplace();
     const link = (n: number) => `${Buffer.from(JSON.stringify({ entitlementId: 'ent-9', n })).toString('base64url')}.${'s'.repeat(40)}${n}`;

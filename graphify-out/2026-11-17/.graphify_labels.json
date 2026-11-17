@@ -7,5 +7,6 @@
   "5": "tsconfig.build.json",
   "6": "publisher-main.ts",
   "7": "vitest.config.ts",
-  "8": "review.test.ts"
+  "8": "review.test.ts",
+  "9": "StreamSource"
 }
