@@ -4,404 +4,118 @@
   "graph": {},
   "nodes": [
     {
-      "label": "package.json",
+      "label": "agent.ts",
       "file_type": "code",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "package",
-      "community": 2,
-      "norm_label": "package.json"
+      "id": "src_agent",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "agent.ts"
     },
     {
-      "label": "name",
+      "label": "AgentJob",
       "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L2",
-      "_origin": "ast",
-      "id": "package_name",
-      "community": 2,
-      "norm_label": "name"
-    },
-    {
-      "label": "version",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L3",
-      "_origin": "ast",
-      "id": "package_version",
-      "community": 2,
-      "norm_label": "version"
-    },
-    {
-      "label": "private",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L4",
-      "_origin": "ast",
-      "id": "package_private",
-      "community": 2,
-      "norm_label": "private"
-    },
-    {
-      "label": "type",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L5",
-      "_origin": "ast",
-      "id": "package_type",
-      "community": 2,
-      "norm_label": "type"
-    },
-    {
-      "label": "scripts",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L6",
-      "_origin": "ast",
-      "id": "package_scripts",
-      "community": 2,
-      "norm_label": "scripts"
-    },
-    {
-      "label": "test",
-      "file_type": "code",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L7",
+      "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "id": "package_scripts_test",
-      "community": 2,
-      "norm_label": "test"
+      "id": "src_agent_agentjob",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "agentjob"
     },
     {
-      "label": "typecheck",
+      "label": "PASS_HEADERS",
       "file_type": "code",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L8",
       "_origin": "ast",
-      "id": "package_scripts_typecheck",
-      "community": 2,
-      "norm_label": "typecheck"
+      "id": "src_agent_pass_headers",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "pass_headers"
     },
     {
-      "label": "build",
+      "label": "runAgent()",
       "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L9",
-      "_origin": "ast",
-      "id": "package_scripts_build",
-      "community": 2,
-      "norm_label": "build"
-    },
-    {
-      "label": "start:publisher",
-      "file_type": "code",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L10",
+      "_callable": true,
       "_origin": "ast",
-      "id": "package_scripts_start_publisher",
-      "community": 2,
-      "norm_label": "start:publisher"
+      "id": "src_agent_runagent",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "runagent()"
     },
     {
-      "label": "start:relay",
+      "label": "publisher-main.ts",
       "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L11",
-      "_origin": "ast",
-      "id": "package_scripts_start_relay",
-      "community": 2,
-      "norm_label": "start:relay"
-    },
-    {
-      "label": "dependencies",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "package_dependencies",
-      "community": 2,
-      "norm_label": "dependencies"
-    },
-    {
-      "label": "@noble/hashes",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "package_dependencies_noble_hashes",
-      "community": 2,
-      "norm_label": "@noble/hashes"
-    },
-    {
-      "label": "@noble/hashes",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "noble_hashes",
-      "community": 2,
-      "norm_label": "@noble/hashes"
-    },
-    {
-      "label": "express",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "package_dependencies_express",
-      "community": 2,
-      "norm_label": "express"
-    },
-    {
-      "label": "express",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "express",
-      "community": 2,
-      "norm_label": "express"
-    },
-    {
-      "label": "devDependencies",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies",
-      "community": 3,
-      "norm_label": "devdependencies"
-    },
-    {
-      "label": "@types/express",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_types_express",
-      "community": 3,
-      "norm_label": "@types/express"
-    },
-    {
-      "label": "@types/express",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "types_express",
-      "community": 3,
-      "norm_label": "@types/express"
-    },
-    {
-      "label": "@types/node",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_types_node",
-      "community": 3,
-      "norm_label": "@types/node"
-    },
-    {
-      "label": "@types/node",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "types_node",
-      "community": 3,
-      "norm_label": "@types/node"
-    },
-    {
-      "label": "@types/supertest",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_types_supertest",
-      "community": 3,
-      "norm_label": "@types/supertest"
-    },
-    {
-      "label": "@types/supertest",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "types_supertest",
-      "community": 3,
-      "norm_label": "@types/supertest"
-    },
-    {
-      "label": "supertest",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_supertest",
-      "community": 3,
-      "norm_label": "supertest"
-    },
-    {
-      "label": "supertest",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "supertest",
-      "community": 3,
-      "norm_label": "supertest"
-    },
-    {
-      "label": "typescript",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_typescript",
-      "community": 3,
-      "norm_label": "typescript"
-    },
-    {
-      "label": "typescript",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "typescript",
-      "community": 3,
-      "norm_label": "typescript"
-    },
-    {
-      "label": "vitest",
-      "file_type": "code",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "package_devdependencies_vitest",
-      "community": 3,
-      "norm_label": "vitest"
-    },
-    {
-      "label": "vitest",
-      "file_type": "concept",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "vitest",
-      "community": 3,
-      "norm_label": "vitest"
-    },
-    {
-      "label": "guard.ts",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
+      "source_file": "src/publisher-main.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_guard",
-      "community": 1,
-      "norm_label": "guard.ts"
-    },
-    {
-      "label": "Marketplace",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L9",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "src_guard_marketplace",
-      "community": 1,
-      "norm_label": "marketplace"
-    },
-    {
-      "label": ".check()",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L11",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_guard_marketplace_check",
-      "community": 1,
-      "norm_label": ".check()"
-    },
-    {
-      "label": ".confirm()",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L13",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_guard_marketplace_confirm",
-      "community": 1,
-      "norm_label": ".confirm()"
-    },
-    {
-      "label": ".reportError()",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L15",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_guard_marketplace_reporterror",
-      "community": 1,
-      "norm_label": ".reporterror()"
-    },
-    {
-      "label": "credentialOf()",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L19",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_guard_credentialof",
-      "community": 1,
-      "norm_label": "credentialof()"
-    },
-    {
-      "label": "GuardedRequest",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L25",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "src_guard_guardedrequest",
-      "community": 1,
-      "norm_label": "guardedrequest"
-    },
-    {
-      "label": "deliveryGuard()",
-      "file_type": "code",
-      "source_file": "src/guard.ts",
-      "source_location": "L27",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_guard_deliveryguard",
-      "community": 1,
-      "norm_label": "deliveryguard()"
-    },
-    {
-      "label": "marketplace.ts",
-      "file_type": "code",
-      "source_file": "src/marketplace.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "src_marketplace",
+      "id": "src_publisher_main",
       "community": 6,
-      "norm_label": "marketplace.ts"
+      "community_name": "publisher-main.ts",
+      "norm_label": "publisher-main.ts"
     },
     {
-      "label": "marketplaceClient()",
+      "label": "need()",
       "file_type": "code",
-      "source_file": "src/marketplace.ts",
-      "source_location": "L6",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L17",
       "_callable": true,
       "_origin": "ast",
-      "id": "src_marketplace_marketplaceclient",
+      "id": "src_publisher_main_need",
       "community": 6,
-      "norm_label": "marketplaceclient()"
+      "community_name": "publisher-main.ts",
+      "norm_label": "need()"
+    },
+    {
+      "label": "marketplaceUrl",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "src_publisher_main_marketplaceurl",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "marketplaceurl"
+    },
+    {
+      "label": "config",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "src_publisher_main_config",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "config"
+    },
+    {
+      "label": "port",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "src_publisher_main_port",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "port"
+    },
+    {
+      "label": "app",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L31",
+      "_origin": "ast",
+      "id": "src_publisher_main_app",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "app"
     },
     {
       "label": "publisher.ts",
@@ -411,6 +125,7 @@
       "_origin": "ast",
       "id": "src_publisher",
       "community": 1,
+      "community_name": "publisher.ts",
       "norm_label": "publisher.ts"
     },
     {
@@ -420,7 +135,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_publisher_max_file_bytes",
-      "community": 1,
+      "community": 0,
+      "community_name": "publisher.test.ts",
       "norm_label": "max_file_bytes"
     },
     {
@@ -432,7 +148,8 @@
       "_callable_class": true,
       "_origin": "ast",
       "id": "src_publisher_publishedfile",
-      "community": 1,
+      "community": 6,
+      "community_name": "publisher-main.ts",
       "norm_label": "publishedfile"
     },
     {
@@ -445,6 +162,7 @@
       "_origin": "ast",
       "id": "src_publisher_publisherdeps",
       "community": 1,
+      "community_name": "publisher.ts",
       "norm_label": "publisherdeps"
     },
     {
@@ -456,6 +174,7 @@
       "_origin": "ast",
       "id": "src_publisher_fileproblem",
       "community": 1,
+      "community_name": "publisher.ts",
       "norm_label": "fileproblem()"
     },
     {
@@ -467,130 +186,124 @@
       "_origin": "ast",
       "id": "src_publisher_createpublisher",
       "community": 1,
+      "community_name": "publisher.ts",
       "norm_label": "createpublisher()"
     },
     {
-      "label": "stream.ts",
+      "label": "relay-main.ts",
       "file_type": "code",
-      "source_file": "src/stream.ts",
+      "source_file": "src/relay-main.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_stream",
-      "community": 0,
-      "norm_label": "stream.ts"
+      "id": "src_relay_main",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "relay-main.ts"
     },
     {
-      "label": "Batch",
+      "label": "need()",
       "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L10",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L12",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "src_relay_main_need",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "need()"
+    },
+    {
+      "label": "marketplaceUrl",
+      "file_type": "code",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "src_relay_main_marketplaceurl",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "marketplaceurl"
+    },
+    {
+      "label": "publishers",
+      "file_type": "code",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "src_relay_main_publishers",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "publishers"
+    },
+    {
+      "label": "port",
+      "file_type": "code",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "src_relay_main_port",
+      "community": 6,
+      "community_name": "publisher-main.ts",
+      "norm_label": "port"
+    },
+    {
+      "label": "relay.ts",
+      "file_type": "code",
+      "source_file": "src/relay.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_relay",
+      "community": 1,
+      "community_name": "publisher.ts",
+      "norm_label": "relay.ts"
+    },
+    {
+      "label": "RelayDeps",
+      "file_type": "code",
+      "source_file": "src/relay.ts",
+      "source_location": "L18",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "src_stream_batch",
-      "community": 0,
-      "norm_label": "batch"
+      "id": "src_relay_relaydeps",
+      "community": 1,
+      "community_name": "publisher.ts",
+      "norm_label": "relaydeps"
     },
     {
-      "label": "Manifest",
+      "label": "Job",
       "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L17",
+      "source_file": "src/relay.ts",
+      "source_location": "L27",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "src_stream_manifest",
-      "community": 0,
-      "norm_label": "manifest"
+      "id": "src_relay_job",
+      "community": 1,
+      "community_name": "publisher.ts",
+      "norm_label": "job"
     },
     {
-      "label": "batchBytes()",
+      "label": "PASS_HEADERS",
       "file_type": "code",
-      "source_file": "src/stream.ts",
+      "source_file": "src/relay.ts",
       "source_location": "L29",
-      "_callable": true,
       "_origin": "ast",
-      "id": "src_stream_batchbytes",
+      "id": "src_relay_pass_headers",
       "community": 1,
-      "norm_label": "batchbytes()"
+      "community_name": "publisher.ts",
+      "norm_label": "pass_headers"
     },
     {
-      "label": "fingerprintOf()",
+      "label": "createRelay()",
       "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L30",
+      "source_file": "src/relay.ts",
+      "source_location": "L31",
       "_callable": true,
       "_origin": "ast",
-      "id": "src_stream_fingerprintof",
-      "community": 0,
-      "norm_label": "fingerprintof()"
-    },
-    {
-      "label": "manifestOf()",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L32",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_stream_manifestof",
+      "id": "src_relay_createrelay",
       "community": 1,
-      "norm_label": "manifestof()"
-    },
-    {
-      "label": "verifyBatch()",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L38",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_stream_verifybatch",
-      "community": 0,
-      "norm_label": "verifybatch()"
-    },
-    {
-      "label": "StreamSource",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "src_stream_streamsource",
-      "community": 1,
-      "norm_label": "streamsource"
-    },
-    {
-      "label": ".oldest()",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L46",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_stream_streamsource_oldest",
-      "community": 1,
-      "norm_label": ".oldest()"
-    },
-    {
-      "label": ".subscribe()",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L47",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_stream_streamsource_subscribe",
-      "community": 1,
-      "norm_label": ".subscribe()"
-    },
-    {
-      "label": "memorySource()",
-      "file_type": "code",
-      "source_file": "src/stream.ts",
-      "source_location": "L52",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "src_stream_memorysource",
-      "community": 0,
-      "norm_label": "memorysource()"
+      "community_name": "publisher.ts",
+      "norm_label": "createrelay()"
     },
     {
       "label": "helpers.ts",
@@ -599,7 +312,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "test_helpers",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "helpers.ts"
     },
     {
@@ -610,52 +324,57 @@
       "_callable": true,
       "_origin": "ast",
       "id": "test_helpers_fakemarketplace",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "fakemarketplace()"
     },
     {
       "label": "serve()",
       "file_type": "code",
       "source_file": "test/helpers.ts",
-      "source_location": "L28",
+      "source_location": "L32",
       "_callable": true,
       "_origin": "ast",
       "id": "test_helpers_serve",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "serve()"
     },
     {
       "label": "SseEvent",
       "file_type": "code",
       "source_file": "test/helpers.ts",
-      "source_location": "L37",
+      "source_location": "L41",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "id": "test_helpers_sseevent",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "sseevent"
     },
     {
       "label": "readEvents()",
       "file_type": "code",
       "source_file": "test/helpers.ts",
-      "source_location": "L38",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast",
       "id": "test_helpers_readevents",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "readevents()"
     },
     {
       "label": "until()",
       "file_type": "code",
       "source_file": "test/helpers.ts",
-      "source_location": "L60",
+      "source_location": "L65",
       "_callable": true,
       "_origin": "ast",
       "id": "test_helpers_until",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "until()"
     },
     {
@@ -665,8 +384,663 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "node_http",
-      "community": 0,
+      "community": 8,
+      "community_name": "relay.test.ts",
       "norm_label": "node:http"
+    },
+    {
+      "label": "relay.test.ts",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "test_relay_test",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "relay.test.ts"
+    },
+    {
+      "label": "dir",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "test_relay_test_dir",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "dir"
+    },
+    {
+      "label": "cleanup",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "test_relay_test_cleanup",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "cleanup"
+    },
+    {
+      "label": "sha256()",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L20",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "test_relay_test_sha256",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "sha256()"
+    },
+    {
+      "label": "as()",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L21",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "test_relay_test_as",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "as()"
+    },
+    {
+      "label": "batch()",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L22",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "test_relay_test_batch",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "batch()"
+    },
+    {
+      "label": "setup()",
+      "file_type": "code",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L26",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "test_relay_test_setup",
+      "community": 8,
+      "community_name": "relay.test.ts",
+      "norm_label": "setup()"
+    },
+    {
+      "label": "package.json",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "package.json",
+      "id": "package",
+      "community_name": "package.json"
+    },
+    {
+      "label": "name",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "name",
+      "id": "package_name",
+      "community_name": "package.json"
+    },
+    {
+      "label": "version",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "version",
+      "id": "package_version",
+      "community_name": "package.json"
+    },
+    {
+      "label": "private",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L4",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "private",
+      "id": "package_private",
+      "community_name": "package.json"
+    },
+    {
+      "label": "type",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L5",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "type",
+      "id": "package_type",
+      "community_name": "package.json"
+    },
+    {
+      "label": "scripts",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L6",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "scripts",
+      "id": "package_scripts",
+      "community_name": "package.json"
+    },
+    {
+      "label": "test",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L7",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "test",
+      "id": "package_scripts_test",
+      "community_name": "package.json"
+    },
+    {
+      "label": "typecheck",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L8",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "typecheck",
+      "id": "package_scripts_typecheck",
+      "community_name": "package.json"
+    },
+    {
+      "label": "build",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L9",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "build",
+      "id": "package_scripts_build",
+      "community_name": "package.json"
+    },
+    {
+      "label": "start:publisher",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L10",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "start:publisher",
+      "id": "package_scripts_start_publisher",
+      "community_name": "package.json"
+    },
+    {
+      "label": "start:relay",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L11",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "start:relay",
+      "id": "package_scripts_start_relay",
+      "community_name": "package.json"
+    },
+    {
+      "label": "dependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "dependencies",
+      "id": "package_dependencies",
+      "community_name": "package.json"
+    },
+    {
+      "label": "@noble/hashes",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "@noble/hashes",
+      "id": "package_dependencies_noble_hashes",
+      "community_name": "package.json"
+    },
+    {
+      "label": "@noble/hashes",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "@noble/hashes",
+      "id": "noble_hashes",
+      "community_name": "package.json"
+    },
+    {
+      "label": "express",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "express",
+      "id": "package_dependencies_express",
+      "community_name": "package.json"
+    },
+    {
+      "label": "express",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "community": 2,
+      "norm_label": "express",
+      "id": "express",
+      "community_name": "package.json"
+    },
+    {
+      "label": "devDependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "devdependencies",
+      "id": "package_devdependencies",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/express",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/express",
+      "id": "package_devdependencies_types_express",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/express",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/express",
+      "id": "types_express",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/node",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/node",
+      "id": "package_devdependencies_types_node",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/node",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/node",
+      "id": "types_node",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/supertest",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/supertest",
+      "id": "package_devdependencies_types_supertest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "@types/supertest",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "@types/supertest",
+      "id": "types_supertest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "supertest",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "supertest",
+      "id": "package_devdependencies_supertest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "supertest",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "supertest",
+      "id": "supertest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "typescript",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "typescript",
+      "id": "package_devdependencies_typescript",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "typescript",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "typescript",
+      "id": "typescript",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "vitest",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "vitest",
+      "id": "package_devdependencies_vitest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "vitest",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "vitest",
+      "id": "vitest",
+      "community_name": "devDependencies"
+    },
+    {
+      "label": "guard.ts",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "guard.ts",
+      "id": "src_guard",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "Marketplace",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L9",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "marketplace",
+      "id": "src_guard_marketplace",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": ".check()",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L11",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": ".check()",
+      "id": "src_guard_marketplace_check",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": ".confirm()",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L13",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": ".confirm()",
+      "id": "src_guard_marketplace_confirm",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": ".reportError()",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L15",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": ".reporterror()",
+      "id": "src_guard_marketplace_reporterror",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "credentialOf()",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L19",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "credentialof()",
+      "id": "src_guard_credentialof",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "GuardedRequest",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L25",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "guardedrequest",
+      "id": "src_guard_guardedrequest",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "deliveryGuard()",
+      "file_type": "code",
+      "source_file": "src/guard.ts",
+      "source_location": "L27",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "deliveryguard()",
+      "id": "src_guard_deliveryguard",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "marketplace.ts",
+      "file_type": "code",
+      "source_file": "src/marketplace.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "marketplace.ts",
+      "id": "src_marketplace",
+      "community_name": "publisher-main.ts"
+    },
+    {
+      "label": "marketplaceClient()",
+      "file_type": "code",
+      "source_file": "src/marketplace.ts",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "marketplaceclient()",
+      "id": "src_marketplace_marketplaceclient",
+      "community_name": "publisher-main.ts"
+    },
+    {
+      "label": "stream.ts",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "stream.ts",
+      "id": "src_stream",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "Batch",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L10",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "batch",
+      "id": "src_stream_batch",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "Manifest",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L17",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "manifest",
+      "id": "src_stream_manifest",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "batchBytes()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L29",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "batchbytes()",
+      "id": "src_stream_batchbytes",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "fingerprintOf()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L30",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "fingerprintof()",
+      "id": "src_stream_fingerprintof",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "manifestOf()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L32",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "norm_label": "manifestof()",
+      "id": "src_stream_manifestof",
+      "community_name": "publisher.ts"
+    },
+    {
+      "label": "verifyBatch()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L38",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "verifybatch()",
+      "id": "src_stream_verifybatch",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "StreamSource",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": "streamsource",
+      "id": "src_stream_streamsource",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": ".oldest()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L46",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": ".oldest()",
+      "id": "src_stream_streamsource_oldest",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": ".subscribe()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L47",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "norm_label": ".subscribe()",
+      "id": "src_stream_streamsource_subscribe",
+      "community_name": "publisher.test.ts"
+    },
+    {
+      "label": "memorySource()",
+      "file_type": "code",
+      "source_file": "src/stream.ts",
+      "source_location": "L52",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "norm_label": "memorysource()",
+      "id": "src_stream_memorysource",
+      "community_name": "relay.test.ts"
     },
     {
       "label": "marketplace.test.ts",
@@ -674,9 +1048,10 @@
       "source_file": "test/marketplace.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_marketplace_test",
       "community": 6,
-      "norm_label": "marketplace.test.ts"
+      "norm_label": "marketplace.test.ts",
+      "id": "test_marketplace_test",
+      "community_name": "publisher-main.ts"
     },
     {
       "label": "fake()",
@@ -685,9 +1060,10 @@
       "source_location": "L5",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_marketplace_test_fake",
       "community": 6,
-      "norm_label": "fake()"
+      "norm_label": "fake()",
+      "id": "test_marketplace_test_fake",
+      "community_name": "publisher-main.ts"
     },
     {
       "label": "publisher.test.ts",
@@ -695,9 +1071,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_publisher_test",
       "community": 0,
-      "norm_label": "publisher.test.ts"
+      "norm_label": "publisher.test.ts",
+      "id": "test_publisher_test",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "dir",
@@ -705,9 +1082,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L14",
       "_origin": "ast",
-      "id": "test_publisher_test_dir",
       "community": 0,
-      "norm_label": "dir"
+      "norm_label": "dir",
+      "id": "test_publisher_test_dir",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "servers",
@@ -715,9 +1093,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L16",
       "_origin": "ast",
-      "id": "test_publisher_test_servers",
       "community": 0,
-      "norm_label": "servers"
+      "norm_label": "servers",
+      "id": "test_publisher_test_servers",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "FILE",
@@ -725,9 +1104,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L20",
       "_origin": "ast",
-      "id": "test_publisher_test_file",
       "community": 0,
-      "norm_label": "file"
+      "norm_label": "file",
+      "id": "test_publisher_test_file",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "BYTES",
@@ -735,9 +1115,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L21",
       "_origin": "ast",
-      "id": "test_publisher_test_bytes",
       "community": 0,
-      "norm_label": "bytes"
+      "norm_label": "bytes",
+      "id": "test_publisher_test_bytes",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "sha256()",
@@ -746,9 +1127,10 @@
       "source_location": "L23",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_sha256",
       "community": 0,
-      "norm_label": "sha256()"
+      "norm_label": "sha256()",
+      "id": "test_publisher_test_sha256",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "publisher()",
@@ -757,9 +1139,10 @@
       "source_location": "L24",
       "_callable": true,
       "_origin": "ast",
+      "community": 8,
+      "norm_label": "publisher()",
       "id": "test_publisher_test_publisher",
-      "community": 0,
-      "norm_label": "publisher()"
+      "community_name": "relay.test.ts"
     },
     {
       "label": "as()",
@@ -768,9 +1151,10 @@
       "source_location": "L37",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_as",
       "community": 0,
-      "norm_label": "as()"
+      "norm_label": "as()",
+      "id": "test_publisher_test_as",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "batch()",
@@ -779,9 +1163,10 @@
       "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_batch",
       "community": 0,
-      "norm_label": "batch()"
+      "norm_label": "batch()",
+      "id": "test_publisher_test_batch",
+      "community_name": "publisher.test.ts"
     },
     {
       "label": "tsconfig.build.json",
@@ -789,9 +1174,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build",
       "community": 5,
-      "norm_label": "tsconfig.build.json"
+      "norm_label": "tsconfig.build.json",
+      "id": "tsconfig_build",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "extends",
@@ -799,9 +1185,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_extends",
       "community": 5,
-      "norm_label": "extends"
+      "norm_label": "extends",
+      "id": "tsconfig_build_extends",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "./tsconfig.json",
@@ -809,9 +1196,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "ref_tsconfig_json",
       "community": 5,
-      "norm_label": "./tsconfig.json"
+      "norm_label": "./tsconfig.json",
+      "id": "ref_tsconfig_json",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "compilerOptions",
@@ -819,9 +1207,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_compileroptions",
       "community": 5,
-      "norm_label": "compileroptions"
+      "norm_label": "compileroptions",
+      "id": "tsconfig_build_compileroptions",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "noEmit",
@@ -829,9 +1218,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_compileroptions_noemit",
       "community": 5,
-      "norm_label": "noemit"
+      "norm_label": "noemit",
+      "id": "tsconfig_build_compileroptions_noemit",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "outDir",
@@ -839,9 +1229,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_compileroptions_outdir",
       "community": 5,
-      "norm_label": "outdir"
+      "norm_label": "outdir",
+      "id": "tsconfig_build_compileroptions_outdir",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "rootDir",
@@ -849,9 +1240,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_compileroptions_rootdir",
       "community": 5,
-      "norm_label": "rootdir"
+      "norm_label": "rootdir",
+      "id": "tsconfig_build_compileroptions_rootdir",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "include",
@@ -859,9 +1251,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_include",
       "community": 5,
-      "norm_label": "include"
+      "norm_label": "include",
+      "id": "tsconfig_build_include",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "src",
@@ -869,9 +1262,10 @@
       "source_file": "tsconfig.build.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig_build_json_ref_src",
       "community": 5,
-      "norm_label": "src"
+      "norm_label": "src",
+      "id": "tsconfig_build_json_ref_src",
+      "community_name": "tsconfig.build.json"
     },
     {
       "label": "tsconfig.json",
@@ -879,9 +1273,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "tsconfig",
       "community": 4,
-      "norm_label": "tsconfig.json"
+      "norm_label": "tsconfig.json",
+      "id": "tsconfig",
+      "community_name": "compilerOptions"
     },
     {
       "label": "compilerOptions",
@@ -889,9 +1284,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions",
       "community": 4,
-      "norm_label": "compileroptions"
+      "norm_label": "compileroptions",
+      "id": "tsconfig_compileroptions",
+      "community_name": "compilerOptions"
     },
     {
       "label": "target",
@@ -899,9 +1295,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_target",
       "community": 4,
-      "norm_label": "target"
+      "norm_label": "target",
+      "id": "tsconfig_compileroptions_target",
+      "community_name": "compilerOptions"
     },
     {
       "label": "module",
@@ -909,9 +1306,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_module",
       "community": 4,
-      "norm_label": "module"
+      "norm_label": "module",
+      "id": "tsconfig_compileroptions_module",
+      "community_name": "compilerOptions"
     },
     {
       "label": "moduleResolution",
@@ -919,9 +1317,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_moduleresolution",
       "community": 4,
-      "norm_label": "moduleresolution"
+      "norm_label": "moduleresolution",
+      "id": "tsconfig_compileroptions_moduleresolution",
+      "community_name": "compilerOptions"
     },
     {
       "label": "strict",
@@ -929,9 +1328,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_strict",
       "community": 4,
-      "norm_label": "strict"
+      "norm_label": "strict",
+      "id": "tsconfig_compileroptions_strict",
+      "community_name": "compilerOptions"
     },
     {
       "label": "noEmit",
@@ -939,9 +1339,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_noemit",
       "community": 4,
-      "norm_label": "noemit"
+      "norm_label": "noemit",
+      "id": "tsconfig_compileroptions_noemit",
+      "community_name": "compilerOptions"
     },
     {
       "label": "skipLibCheck",
@@ -949,9 +1350,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_skiplibcheck",
       "community": 4,
-      "norm_label": "skiplibcheck"
+      "norm_label": "skiplibcheck",
+      "id": "tsconfig_compileroptions_skiplibcheck",
+      "community_name": "compilerOptions"
     },
     {
       "label": "types",
@@ -959,9 +1361,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "tsconfig_compileroptions_types",
       "community": 4,
-      "norm_label": "types"
+      "norm_label": "types",
+      "id": "tsconfig_compileroptions_types",
+      "community_name": "compilerOptions"
     },
     {
       "label": "node",
@@ -969,9 +1372,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "_origin": "ast",
-      "id": "ref_node",
       "community": 4,
-      "norm_label": "node"
+      "norm_label": "node",
+      "id": "ref_node",
+      "community_name": "compilerOptions"
     },
     {
       "label": "include",
@@ -979,9 +1383,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "_origin": "ast",
-      "id": "tsconfig_include",
       "community": 4,
-      "norm_label": "include"
+      "norm_label": "include",
+      "id": "tsconfig_include",
+      "community_name": "compilerOptions"
     },
     {
       "label": "src",
@@ -989,9 +1394,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "_origin": "ast",
-      "id": "tsconfig_json_ref_src",
       "community": 4,
-      "norm_label": "src"
+      "norm_label": "src",
+      "id": "tsconfig_json_ref_src",
+      "community_name": "compilerOptions"
     },
     {
       "label": "test",
@@ -999,9 +1405,10 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "_origin": "ast",
-      "id": "ref_test",
       "community": 4,
-      "norm_label": "test"
+      "norm_label": "test",
+      "id": "ref_test",
+      "community_name": "compilerOptions"
     },
     {
       "label": "vitest.config.ts",
@@ -1009,569 +1416,115 @@
       "source_file": "vitest.config.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "vitest_config",
       "community": 7,
-      "norm_label": "vitest.config.ts"
+      "norm_label": "vitest.config.ts",
+      "id": "vitest_config",
+      "community_name": "vitest.config.ts"
     }
   ],
   "links": [
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_dependencies",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_devdependencies",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L2",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_name",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_private",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L6",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_scripts",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L5",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_type",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L3",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package",
-      "target": "package_version",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L9",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_scripts",
-      "target": "package_scripts_build",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_scripts",
-      "target": "package_scripts_start_publisher",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L11",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_scripts",
-      "target": "package_scripts_start_relay",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "package_scripts",
-      "target": "package_scripts_test",
+      "source": "src_agent",
+      "target": "src_agent_agentjob",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "package.json",
+      "source_file": "src/agent.ts",
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "package_scripts",
-      "target": "package_scripts_typecheck",
+      "source": "src_agent",
+      "target": "src_agent_pass_headers",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L13",
+      "source_file": "src/agent.ts",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "package_dependencies",
-      "target": "package_dependencies_express",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_dependencies",
-      "target": "package_dependencies_noble_hashes",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_dependencies_noble_hashes",
-      "target": "noble_hashes",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L13",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_dependencies_express",
-      "target": "express",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_supertest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_types_express",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_types_node",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_types_supertest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_typescript",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "package_devdependencies",
-      "target": "package_devdependencies_vitest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_types_express",
-      "target": "types_express",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_types_node",
-      "target": "types_node",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_types_supertest",
-      "target": "types_supertest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_supertest",
-      "target": "supertest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_typescript",
-      "target": "typescript",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "source_file": "package.json",
-      "source_location": "L14",
-      "weight": 1.0,
-      "context": "import",
-      "_origin": "ast",
-      "source": "package_devdependencies_vitest",
-      "target": "vitest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L19",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard",
-      "target": "src_guard_credentialof",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L27",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard",
-      "target": "src_guard_deliveryguard",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L25",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard",
-      "target": "src_guard_guardedrequest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L9",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard",
-      "target": "src_guard_marketplace",
+      "source": "src_agent",
+      "target": "src_agent_runagent",
       "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/marketplace.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_marketplace",
-      "target": "src_guard",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L12",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher",
-      "target": "src_guard",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "test/helpers.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "test_helpers",
-      "target": "src_guard",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L11",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard_marketplace",
-      "target": "src_guard_marketplace_check",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
+      "source_file": "src/publisher-main.ts",
       "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_guard_marketplace",
-      "target": "src_guard_marketplace_confirm",
+      "source": "src_publisher_main",
+      "target": "src_agent",
       "confidence_score": 1.0
     },
     {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L15",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard_marketplace",
-      "target": "src_guard_marketplace_reporterror",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
+      "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/marketplace.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_marketplace",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L12",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "field",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L19",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher_publisherdeps",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "test/helpers.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "test_helpers",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L31",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard_deliveryguard",
-      "target": "src_guard_marketplace_check",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/guard.ts",
-      "source_location": "L29",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_guard_deliveryguard",
-      "target": "src_guard_credentialof",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L12",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher",
-      "target": "src_guard_guardedrequest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L12",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher",
-      "target": "src_guard_deliveryguard",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/publisher.ts",
-      "source_location": "L47",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher_createpublisher",
-      "target": "src_guard_deliveryguard"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/marketplace.ts",
+      "source_file": "test/relay.test.ts",
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_marketplace",
-      "target": "src_marketplace_marketplaceclient",
+      "source": "test_relay_test",
+      "target": "src_agent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_agent_runagent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_agent_runagent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
+      "target": "src_agent_runagent",
       "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/marketplace.test.ts",
-      "source_location": "L2",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_marketplace_test",
+      "source": "src_publisher_main",
       "target": "src_marketplace",
       "confidence_score": 1.0
     },
@@ -1579,24 +1532,163 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/marketplace.test.ts",
-      "source_location": "L2",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_marketplace_test",
+      "source": "src_publisher_main",
       "target": "src_marketplace_marketplaceclient",
       "confidence_score": 1.0
     },
     {
-      "relation": "calls",
-      "context": "call",
+      "relation": "imports_from",
+      "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/marketplace.test.ts",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_createpublisher",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_fileproblem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_marketplaceurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_need",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_port",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_publishedfile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher.ts",
       "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_marketplace_test_fake",
-      "target": "src_marketplace_marketplaceclient",
+      "source": "src_publisher",
+      "target": "src_guard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher",
+      "target": "src_guard_deliveryguard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher",
+      "target": "src_guard_guardedrequest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher",
+      "target": "src_guard_marketplace",
       "confidence_score": 1.0
     },
     {
@@ -1710,7 +1802,19 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
+      "target": "src_publisher"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
       "target": "src_publisher",
       "confidence_score": 1.0
     },
@@ -1722,21 +1826,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_max_file_bytes",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "field",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher.ts",
-      "source_location": "L21",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_publisher_publisherdeps",
-      "target": "src_stream_streamsource",
-      "confidence_score": 1.0
+      "target": "src_publisher_max_file_bytes"
     },
     {
       "relation": "calls",
@@ -1758,9 +1850,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_fileproblem",
-      "confidence_score": 1.0
+      "target": "src_publisher_fileproblem"
     },
     {
       "relation": "calls",
@@ -1768,7 +1860,19 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/publisher.ts",
-      "source_location": "L102",
+      "source_location": "L47",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_createpublisher",
+      "target": "src_guard_deliveryguard"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/publisher.ts",
+      "source_location": "L104",
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_publisher_createpublisher",
@@ -1780,7 +1884,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/publisher.ts",
-      "source_location": "L104",
+      "source_location": "L106",
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_publisher_createpublisher",
@@ -1794,9 +1898,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_createpublisher",
-      "confidence_score": 1.0
+      "target": "src_publisher_createpublisher"
     },
     {
       "relation": "calls",
@@ -1806,226 +1910,252 @@
       "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test_publisher",
+      "target": "src_publisher_createpublisher"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
       "target": "src_publisher_createpublisher",
       "confidence_score": 1.0
     },
     {
-      "relation": "contains",
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_batch",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
+      "source_file": "test/relay.test.ts",
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_batchbytes",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L30",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_fingerprintof",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_manifest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L32",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_manifestof",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L52",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_memorysource",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L44",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_streamsource",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L38",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream",
-      "target": "src_stream_verifybatch",
+      "source": "test_relay_test_setup",
+      "target": "src_publisher_createpublisher",
       "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L7",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test",
-      "target": "src_stream",
+      "source": "src_relay_main",
+      "target": "src_marketplace",
       "confidence_score": 1.0
     },
     {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L7",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test",
-      "target": "src_stream_batch",
+      "source": "src_relay_main",
+      "target": "src_marketplace_marketplaceclient",
       "confidence_score": 1.0
     },
     {
-      "relation": "calls",
-      "context": "call",
+      "relation": "imports_from",
+      "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L33",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_stream_manifestof",
-      "target": "src_stream_batchbytes",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L33",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream_manifestof",
-      "target": "src_stream_fingerprintof",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L39",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream_verifybatch",
-      "target": "src_stream_fingerprintof",
+      "source": "src_relay_main",
+      "target": "src_relay",
       "confidence_score": 1.0
     },
     {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L7",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test",
-      "target": "src_stream_fingerprintof",
+      "source": "src_relay_main",
+      "target": "src_relay_createrelay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay_main",
+      "target": "src_relay_main_marketplaceurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay_main",
+      "target": "src_relay_main_need",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay_main",
+      "target": "src_relay_main_port",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay-main.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay_main",
+      "target": "src_relay_main_publishers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay",
+      "target": "src_guard",
       "confidence_score": 1.0
     },
     {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L7",
+      "source_file": "src/relay.ts",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test",
-      "target": "src_stream_verifybatch",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L46",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream_streamsource",
-      "target": "src_stream_streamsource_oldest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "src/stream.ts",
-      "source_location": "L47",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_stream_streamsource",
-      "target": "src_stream_streamsource_subscribe",
+      "source": "src_relay",
+      "target": "src_guard_credentialof",
       "confidence_score": 1.0
     },
     {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L7",
+      "source_file": "src/relay.ts",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test",
-      "target": "src_stream_memorysource",
+      "source": "src_relay",
+      "target": "src_guard_marketplace",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay",
+      "target": "src_relay_createrelay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay",
+      "target": "src_relay_job",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay",
+      "target": "src_relay_pass_headers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/relay.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_relay",
+      "target": "src_relay_relaydeps",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_relay",
       "confidence_score": 1.0
     },
     {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "test/publisher.test.ts",
-      "source_location": "L26",
+      "confidence_score": 1.0,
+      "source_file": "src/relay.ts",
+      "source_location": "L101",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_publisher_test_publisher",
-      "target": "src_stream_memorysource",
+      "source": "src_relay_createrelay",
+      "target": "src_guard_credentialof"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_relay_createrelay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
+      "target": "src_relay_createrelay",
       "confidence_score": 1.0
     },
     {
@@ -2035,6 +2165,30 @@
       "_origin": "ast",
       "source": "test_helpers",
       "target": "node_http",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/helpers.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_helpers",
+      "target": "src_guard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/helpers.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_helpers",
+      "target": "src_guard_marketplace",
       "confidence_score": 1.0
     },
     {
@@ -2052,7 +2206,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "test/helpers.ts",
-      "source_location": "L38",
+      "source_location": "L42",
       "weight": 1.0,
       "_origin": "ast",
       "source": "test_helpers",
@@ -2063,7 +2217,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "test/helpers.ts",
-      "source_location": "L28",
+      "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
       "source": "test_helpers",
@@ -2074,7 +2228,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "test/helpers.ts",
-      "source_location": "L37",
+      "source_location": "L41",
       "weight": 1.0,
       "_origin": "ast",
       "source": "test_helpers",
@@ -2085,7 +2239,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "test/helpers.ts",
-      "source_location": "L60",
+      "source_location": "L65",
       "weight": 1.0,
       "_origin": "ast",
       "source": "test_helpers",
@@ -2100,7 +2254,19 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
+      "target": "test_helpers"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
       "target": "test_helpers",
       "confidence_score": 1.0
     },
@@ -2112,9 +2278,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "calls",
@@ -2124,7 +2290,31 @@
       "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test_publisher",
+      "target": "test_helpers_fakemarketplace"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_helpers_fakemarketplace",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
       "target": "test_helpers_fakemarketplace",
       "confidence_score": 1.0
     },
@@ -2136,9 +2326,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2148,7 +2338,31 @@
       "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test_publisher",
+      "target": "test_helpers_serve"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_helpers_serve",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
       "target": "test_helpers_serve",
       "confidence_score": 1.0
     },
@@ -2157,7 +2371,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "test/helpers.ts",
-      "source_location": "L44",
+      "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
       "source": "test_helpers_readevents",
@@ -2172,7 +2386,19 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
+      "target": "test_helpers_readevents"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
       "target": "test_helpers_readevents",
       "confidence_score": 1.0
     },
@@ -2184,9 +2410,853 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
+      "target": "test_helpers_until"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
       "target": "test_helpers_until",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
+      "target": "test_helpers_until",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_stream",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_stream_batch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "src_stream_memorysource",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_as",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_batch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_cleanup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_dir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_setup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/relay.test.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test",
+      "target": "test_relay_test_sha256",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/relay.test.ts",
+      "source_location": "L28",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_relay_test_setup",
+      "target": "src_stream_memorysource"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_dependencies"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_devdependencies"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_name"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_private"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_scripts"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_type"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package",
+      "target": "package_version"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_build"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_start_publisher"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_start_relay"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_test"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_typecheck"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_express"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_noble_hashes"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_dependencies_noble_hashes",
+      "target": "noble_hashes"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_dependencies_express",
+      "target": "express"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_supertest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_types_express"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_types_node"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_types_supertest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_typescript"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_vitest"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_types_express",
+      "target": "types_express"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_types_node",
+      "target": "types_node"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_types_supertest",
+      "target": "types_supertest"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_supertest",
+      "target": "supertest"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_typescript",
+      "target": "typescript"
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "package_devdependencies_vitest",
+      "target": "vitest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard",
+      "target": "src_guard_credentialof"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard",
+      "target": "src_guard_deliveryguard"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard",
+      "target": "src_guard_guardedrequest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard",
+      "target": "src_guard_marketplace"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/marketplace.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_marketplace",
+      "target": "src_guard"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard_marketplace",
+      "target": "src_guard_marketplace_check"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard_marketplace",
+      "target": "src_guard_marketplace_confirm"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard_marketplace",
+      "target": "src_guard_marketplace_reporterror"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/marketplace.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_marketplace",
+      "target": "src_guard_marketplace"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard_deliveryguard",
+      "target": "src_guard_marketplace_check"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/guard.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_guard_deliveryguard",
+      "target": "src_guard_credentialof"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/marketplace.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_marketplace",
+      "target": "src_marketplace_marketplaceclient"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/marketplace.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_marketplace_test",
+      "target": "src_marketplace"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/marketplace.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_marketplace_test",
+      "target": "src_marketplace_marketplaceclient"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/marketplace.test.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_marketplace_test_fake",
+      "target": "src_marketplace_marketplaceclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_batch"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_batchbytes"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_fingerprintof"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_manifest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L32",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_manifestof"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_memorysource"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_streamsource"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream",
+      "target": "src_stream_verifybatch"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test",
+      "target": "src_stream"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test",
+      "target": "src_stream_batch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream_manifestof",
+      "target": "src_stream_batchbytes"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream_manifestof",
+      "target": "src_stream_fingerprintof"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L39",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream_verifybatch",
+      "target": "src_stream_fingerprintof"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test",
+      "target": "src_stream_fingerprintof"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test",
+      "target": "src_stream_verifybatch"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream_streamsource",
+      "target": "src_stream_streamsource_oldest"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/stream.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_stream_streamsource",
+      "target": "src_stream_streamsource_subscribe"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test",
+      "target": "src_stream_memorysource"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "test/publisher.test.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "test_publisher_test_publisher",
+      "target": "src_stream_memorysource"
     },
     {
       "relation": "contains",
@@ -2195,9 +3265,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_marketplace_test",
-      "target": "test_marketplace_test_fake",
-      "confidence_score": 1.0
+      "target": "test_marketplace_test_fake"
     },
     {
       "relation": "contains",
@@ -2206,9 +3276,9 @@
       "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_as",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_as"
     },
     {
       "relation": "contains",
@@ -2217,9 +3287,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_batch",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_batch"
     },
     {
       "relation": "contains",
@@ -2228,9 +3298,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_bytes",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_bytes"
     },
     {
       "relation": "contains",
@@ -2239,9 +3309,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_dir",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_dir"
     },
     {
       "relation": "contains",
@@ -2250,9 +3320,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_file",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_file"
     },
     {
       "relation": "contains",
@@ -2261,9 +3331,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_publisher",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_publisher"
     },
     {
       "relation": "contains",
@@ -2272,9 +3342,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_servers",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_servers"
     },
     {
       "relation": "contains",
@@ -2283,9 +3353,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_sha256",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_sha256"
     },
     {
       "relation": "extends",
@@ -2295,9 +3365,9 @@
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build",
-      "target": "ref_tsconfig_json",
-      "confidence_score": 1.0
+      "target": "ref_tsconfig_json"
     },
     {
       "relation": "contains",
@@ -2306,9 +3376,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build",
-      "target": "tsconfig_build_compileroptions",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_compileroptions"
     },
     {
       "relation": "contains",
@@ -2317,9 +3387,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build",
-      "target": "tsconfig_build_extends",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_extends"
     },
     {
       "relation": "contains",
@@ -2328,9 +3398,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build",
-      "target": "tsconfig_build_include",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_include"
     },
     {
       "relation": "contains",
@@ -2339,9 +3409,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build_compileroptions",
-      "target": "tsconfig_build_compileroptions_noemit",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_compileroptions_noemit"
     },
     {
       "relation": "contains",
@@ -2350,9 +3420,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build_compileroptions",
-      "target": "tsconfig_build_compileroptions_outdir",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_compileroptions_outdir"
     },
     {
       "relation": "contains",
@@ -2361,9 +3431,9 @@
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build_compileroptions",
-      "target": "tsconfig_build_compileroptions_rootdir",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_compileroptions_rootdir"
     },
     {
       "relation": "extends",
@@ -2373,9 +3443,9 @@
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_build_include",
-      "target": "tsconfig_build_json_ref_src",
-      "confidence_score": 1.0
+      "target": "tsconfig_build_json_ref_src"
     },
     {
       "relation": "contains",
@@ -2384,9 +3454,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig",
-      "target": "tsconfig_compileroptions",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions"
     },
     {
       "relation": "contains",
@@ -2395,9 +3465,9 @@
       "source_location": "L3",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig",
-      "target": "tsconfig_include",
-      "confidence_score": 1.0
+      "target": "tsconfig_include"
     },
     {
       "relation": "contains",
@@ -2406,9 +3476,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_module",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_module"
     },
     {
       "relation": "contains",
@@ -2417,9 +3487,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_moduleresolution",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_moduleresolution"
     },
     {
       "relation": "contains",
@@ -2428,9 +3498,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_noemit",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_noemit"
     },
     {
       "relation": "contains",
@@ -2439,9 +3509,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_skiplibcheck",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_skiplibcheck"
     },
     {
       "relation": "contains",
@@ -2450,9 +3520,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_strict",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_strict"
     },
     {
       "relation": "contains",
@@ -2461,9 +3531,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_target",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_target"
     },
     {
       "relation": "contains",
@@ -2472,9 +3542,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions",
-      "target": "tsconfig_compileroptions_types",
-      "confidence_score": 1.0
+      "target": "tsconfig_compileroptions_types"
     },
     {
       "relation": "extends",
@@ -2484,9 +3554,9 @@
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_compileroptions_types",
-      "target": "ref_node",
-      "confidence_score": 1.0
+      "target": "ref_node"
     },
     {
       "relation": "extends",
@@ -2496,9 +3566,9 @@
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_include",
-      "target": "ref_test",
-      "confidence_score": 1.0
+      "target": "ref_test"
     },
     {
       "relation": "extends",
@@ -2508,11 +3578,11 @@
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "tsconfig_include",
-      "target": "tsconfig_json_ref_src",
-      "confidence_score": 1.0
+      "target": "tsconfig_json_ref_src"
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f021398a8bb2c72db37dbe791069c02f3c3e4982"
+  "built_at_commit": "e94469e1eb007fb98cffc139741668ea325cebeb"
 }

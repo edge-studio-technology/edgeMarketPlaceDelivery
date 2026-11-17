@@ -198,6 +198,19 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     expect(JSON.parse(ended.at(-1)!.data)).toEqual({ reason: 'cannot_verify_access' });
   });
 
+  it('TC-FR17-07 Stream encrypted in transit: a stream is never opened over plain HTTP', async () => {
+    const p = await publisher({ requireTls: true });
+    const plain = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'));
+    expect([plain.status, await plain.json()]).toEqual([400, { error: 'tls_required' }]);
+    expect(p.m.checks).toEqual([]); // refused before the credential is even looked at
+    p.stream.push(batch(1)); // nothing is listening
+    // Behind the TLS proxy the stream opens.
+    const tls = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'X-Forwarded-Proto': 'https' }));
+    expect([tls.status, tls.headers.get('content-type')]).toEqual([200, 'text/event-stream; charset=utf-8']);
+    p.stream.push(batch(2));
+    expect((await readEvents(tls, (e) => e.length === 1)).map((e) => e.id)).toEqual(['2']);
+  });
+
   it('TC-FR17-08 Reconnect after seller blip: reconnects with same credentials; gap visible', async () => {
     const p = await publisher();
     const res = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'));
