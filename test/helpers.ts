@@ -1,0 +1,60 @@
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import type express from 'express';
+import type { Marketplace } from '../src/guard.js';
+
+// A stand-in for the marketplace: the test decides who is entitled, and sees every call made to it.
+export function fakeMarketplace() {
+  const state = {
+    entitled: new Set<string>(['token-A']), // credentials the marketplace currently allows
+    down: false, // true: the marketplace cannot be reached
+    checks: [] as { token: string; listingId: string }[],
+    confirmed: [] as string[],
+    errors: [] as { token: string; reason: string }[],
+  };
+  const api: Marketplace = {
+    async check(body) {
+      if (state.down) throw new Error('marketplace unreachable');
+      state.checks.push(body);
+      return state.entitled.has(body.token) ? { decision: 'ALLOW', reason: 'ok' } : { decision: 'DENY', reason: body.token === 'token-expired' ? 'expired_token' : 'not_entitled' };
+    },
+    async confirm(token) { state.confirmed.push(token); },
+    async reportError(token, reason) { state.errors.push({ token, reason }); },
+  };
+  return Object.assign(state, { api });
+}
+
+// Starts an app on a free local port; close() stops it.
+export async function serve(app: express.Express | ((req: any, res: any) => void)) {
+  const { createServer } = await import('node:http');
+  const server: Server = createServer(app as any);
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { origin, close: () => new Promise<void>((r) => { server.closeAllConnections(); server.close(() => r()); }) };
+}
+
+// Reads Server-Sent Events from a response until `until` says stop or the stream ends.
+export interface SseEvent { id: string | null; event: string; data: string }
+export async function readEvents(res: Response, until: (events: SseEvent[]) => boolean, timeoutMs = 3000): Promise<SseEvent[]> {
+  const events: SseEvent[] = [];
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  const deadline = Date.now() + timeoutMs;
+  while (!until(events)) {
+    const left = deadline - Date.now();
+    if (left <= 0) break;
+    const chunk = await Promise.race([reader.read(), new Promise<{ done: true; value?: undefined }>((r) => setTimeout(() => r({ done: true }), left))]);
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    let cut: number;
+    while ((cut = buffer.indexOf('\n\n')) >= 0) {
+      const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+      const field = (name: string) => block.split('\n').find((l) => l.startsWith(`${name}: `))?.slice(name.length + 2) ?? null;
+      events.push({ id: field('id'), event: field('event') ?? 'message', data: field('data') ?? '' });
+    }
+  }
+  await reader.cancel().catch(() => {});
+  return events;
+}
+export const until = async (cond: () => boolean, ms = 2000) => { const end = Date.now() + ms; while (!cond() && Date.now() < end) await new Promise((r) => setTimeout(r, 5)); };

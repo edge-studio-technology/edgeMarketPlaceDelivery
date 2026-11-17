@@ -1,0 +1,23 @@
+// The real marketplace client: the three HTTPS calls a delivery service (or the relay) makes to the marketplace.
+// Every call times out; a failed or slow `check` rejects, and the guard then lets nobody in (fail closed).
+
+import type { Marketplace } from './guard.js';
+
+export function marketplaceClient(baseUrl: string, fetchImpl: typeof fetch = fetch): Marketplace {
+  const post = async (path: string, body: object) => {
+    const res = await fetchImpl(`${baseUrl.replace(/\/$/, '')}${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Marketplace answered ${res.status} for ${path}`);
+    return res.json() as Promise<Record<string, unknown>>;
+  };
+  return {
+    async check(body) {
+      const r = await post('/api/delivery/check', body);
+      // Anything that is not a clear ALLOW is a denial.
+      return { decision: r.decision === 'ALLOW' ? 'ALLOW' : 'DENY', reason: typeof r.reason === 'string' ? r.reason : 'unknown' };
+    },
+    async confirm(token) { await post('/api/delivery/confirm', { token }); },
+    async reportError(token, reason) { await post('/api/delivery/errors', { token, reason }); },
+  };
+}

@@ -1,0 +1,123 @@
+// The publisher's delivery service: serves a seller's files and live streams to entitled buyers, from the
+// seller's own machine (Decision D-01: delivery is direct from the publisher; the marketplace never holds data).
+//   GET /files/<listingId>     a file, with resume (HTTP Range)            FR-16
+//   GET /streams/<listingId>   a live stream as Server-Sent Events          FR-17
+//   GET /health                for the relay and for monitoring
+// Every data request passes the guard (src/guard.ts), which asks the marketplace. A running stream is asked
+// about again at least every `recheckMs`, so a revoked or expired buyer is cut off within 60 seconds
+// (TC-FR17-06, D-04), not at the end of their 15-minute token.
+
+import { createReadStream, statSync } from 'node:fs';
+import express from 'express';
+import { deliveryGuard, type GuardedRequest, type Marketplace } from './guard.js';
+import { batchBytes, manifestOf, type StreamSource } from './stream.js';
+
+export const MAX_FILE_BYTES = 100 * 1024 * 1024; // approved limit: 100 MB per file (TC-FR16-08)
+
+export interface PublishedFile { path: string; fingerprint: string } // fingerprint: SHA3-256 hex, as attested
+export interface PublisherDeps {
+  marketplace: Marketplace;
+  file: (listingId: string) => PublishedFile | null; // which file a listing delivers
+  stream: (listingId: string) => StreamSource | null; // which stream a listing delivers
+  requireTls?: boolean; // on in every deployment: plain-HTTP requests are refused (TC-FR16-05, TC-FR17-07)
+  recheckMs?: number; // how often a running stream's entitlement is asked about again; at most 30 s
+}
+
+// Why a file cannot be offered, or null. Checked when a seller configures a file and again before serving.
+export function fileProblem(path: string): 'missing' | 'too_large' | null {
+  let size: number;
+  try { size = statSync(path).size; } catch { return 'missing'; }
+  return size > MAX_FILE_BYTES ? 'too_large' : null;
+}
+
+export function createPublisher(deps: PublisherDeps) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1); // TLS may end at a proxy in front, which reports the original scheme
+  const recheckMs = Math.min(deps.recheckMs ?? 30_000, 30_000);
+
+  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+
+  // Nothing below is served over plain HTTP.
+  app.use((req, res, next) => {
+    if (deps.requireTls && !req.secure) return res.status(400).json({ error: 'tls_required' });
+    res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); // no intermediary may keep a copy
+    next();
+  });
+  const guard = deliveryGuard({ marketplace: deps.marketplace, listingId: (req) => req.params.listingId });
+  // Reports go to the marketplace on a best-effort basis: a failed report must not break the delivery itself.
+  const report = (p: Promise<void>) => { p.catch(() => {}); };
+
+  // ---- Files. Range requests let an interrupted download continue where it stopped (TC-FR16-07).
+  app.get('/files/:listingId', guard, (req: GuardedRequest, res) => {
+    const token = req.credential!;
+    const file = deps.file(req.params.listingId);
+    const problem = file ? fileProblem(file.path) : 'missing';
+    if (!file || problem) {
+      report(deps.marketplace.reportError(token, problem === 'too_large' ? 'file_too_large' : 'file_unavailable'));
+      return res.status(problem === 'too_large' ? 413 : 404).json({ error: problem === 'too_large' ? 'file_too_large' : 'file_unavailable' });
+    }
+    const size = statSync(file.path).size;
+    // "bytes=<start>-<end>", either end optional. Anything else is answered with the whole file.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    let start = 0, end = size - 1;
+    if (m && (m[1] || m[2])) {
+      if (m[1]) { start = Number(m[1]); if (m[2]) end = Math.min(Number(m[2]), size - 1); }
+      else start = Math.max(size - Number(m[2]), 0); // "bytes=-500": the last 500 bytes
+      if (start > end || start >= size) return res.status(416).set('Content-Range', `bytes */${size}`).end();
+      res.status(206).set('Content-Range', `bytes ${start}-${end}/${size}`);
+    }
+    res.set({
+      'Content-Type': 'application/octet-stream', 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes',
+      'X-Content-SHA3-256': file.fingerprint, // the attested fingerprint of the whole file, so the buyer can verify it
+    });
+    if (size === 0) return res.end();
+    const body = createReadStream(file.path, { start, end });
+    body.on('error', () => { report(deps.marketplace.reportError(token, 'read_failed')); res.destroy(); });
+    // Delivered = the last byte of the file went out and the connection closed normally.
+    res.on('finish', () => { if (end === size - 1) report(deps.marketplace.confirm(token)); });
+    res.on('close', () => { if (!res.writableFinished) { body.destroy(); report(deps.marketplace.reportError(token, 'interrupted')); } });
+    body.pipe(res);
+  });
+
+  // ---- Streams, as Server-Sent Events. Each event is one batch: "id" is the batch id, "data" is one JSON line
+  // { manifest, records } where manifest.fingerprint covers exactly the text of `records` (see src/stream.ts).
+  // A client that reconnects sends Last-Event-ID and gets what it missed; if some of it is no longer held, a
+  // "gap" event says which batches are missing (TC-FR17-08).
+  app.get('/streams/:listingId', guard, (req: GuardedRequest, res) => {
+    const token = req.credential!;
+    const source = deps.stream(req.params.listingId);
+    if (!source) {
+      report(deps.marketplace.reportError(token, 'stream_unavailable'));
+      return res.status(404).json({ error: 'stream_unavailable' });
+    }
+    res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
+    res.flushHeaders();
+    const send = (event: string, id: number | null, data: string) => res.write(`${id === null ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
+
+    const last = /^\d+$/.test(String(req.headers['last-event-id'] ?? '')) ? Number(req.headers['last-event-id']) : null;
+    const oldest = source.oldest();
+    if (last !== null && oldest !== null && oldest > last + 1) send('gap', null, JSON.stringify({ missingFrom: last + 1, missingTo: oldest - 1 }));
+    const stop = source.subscribe(last, (b) => {
+      const records = batchBytes(b);
+      // The records text is embedded unchanged, so the buyer can fingerprint exactly what was delivered.
+      send('batch', b.batchId, `{"manifest":${JSON.stringify(manifestOf(source.source, b))},"records":${records}}`);
+    });
+
+    // Asked again on a timer: the moment the marketplace says no (or cannot be asked), the stream ends.
+    const timer = setInterval(() => {
+      deps.marketplace.check({ token, listingId: req.params.listingId }).then(
+        (r) => { if (r.decision !== 'ALLOW') end(r.reason); },
+        () => end('cannot_verify_access'),
+      );
+    }, recheckMs);
+    function end(reason: string) {
+      clearInterval(timer);
+      stop();
+      if (!res.writableEnded) { send('end', null, JSON.stringify({ reason })); res.end(); }
+    }
+    req.on('close', () => { clearInterval(timer); stop(); });
+  });
+
+  return app;
+}
