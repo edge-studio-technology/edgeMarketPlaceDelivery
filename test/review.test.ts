@@ -258,6 +258,22 @@ describe('third review', () => {
     expect(m.confirmed).toHaveLength(2);
   });
 
+  it('a late acknowledgement for a piece of the old file does not wipe progress on the new one', async () => {
+    const m = fakeMarketplace();
+    const f = join(dir, 'late.bin'); writeFileSync(f, randomBytes(10_000));
+    let fingerprint = 'a'.repeat(64);
+    const pub = await serve(createPublisher({ marketplace: m.api, relaySecret: LOCAL, file: () => ({ path: f, fingerprint }), stream: () => null }));
+    cleanup.push(pub.close);
+    const relayed = { 'X-Relay-Secret': LOCAL, 'X-Relay-Job': '11111111-1111-1111-1111-111111111111' };
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { ...relayed, Range: 'bytes=0-99' }))).arrayBuffer(); // a piece of version 1, not yet acknowledged
+    writeFileSync(f, randomBytes(10_000)); fingerprint = 'b'.repeat(64); // replaced, same size
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: 'bytes=0-4999' }))).arrayBuffer();
+    expect((await fetch(`${pub.origin}/relay-ack/11111111-1111-1111-1111-111111111111`, { method: 'POST', headers: { 'X-Relay-Secret': LOCAL } })).status).toBe(200);
+    await (await fetch(`${pub.origin}/files/L`, as('token-A', { Range: 'bytes=5000-9999' }))).arrayBuffer();
+    await until(() => m.confirmed.length === 1);
+    expect(m.confirmed).toEqual(['token-A']);
+  });
+
   it('stream connection places are counted per purchase, not per link', async () => {
     const m = fakeMarketplace();
     const link = (n: number) => `${Buffer.from(JSON.stringify({ entitlementId: 'ent-9', n })).toString('base64url')}.${'s'.repeat(40)}${n}`;

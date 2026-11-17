@@ -148,7 +148,16 @@ export function createPublisher(deps: PublisherDeps) {
     body.on('end', () => { if (sent !== expected) { report(deps.marketplace.reportError(token, 'read_failed')); res.destroy(); } });
     res.on('finish', () => {
       if (sent !== expected) return;
-      const done = () => delivered(token, listingId, start, end, size, version);
+      const done = () => {
+        // By the time a part is counted (a relayed one waits for its acknowledgement) the file may have been
+        // replaced. A part of an old version is then ignored, unless it was the whole file: that buyer did
+        // receive a complete product.
+        const now = deps.file(listingId);
+        let current = '';
+        try { if (now) current = `${statSync(now.path).size}:${now.fingerprint}`; } catch { /* gone */ }
+        if (current !== version && !(start === 0 && end === size - 1)) return;
+        delivered(token, listingId, start, end, size, version);
+      };
       const job = req.headers['x-relay-job'];
       if (!fromRelay(req) || typeof job !== 'string') return done(); // direct: the buyer's connection took every byte
       // Through the relay: these bytes went to the seller's own agent. They count when the relay says the
