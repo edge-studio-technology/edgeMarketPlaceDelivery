@@ -35,9 +35,9 @@
     "semantic_hash": "c0b45c5794e3024eac7ef3b48feda03d"
   },
   "test/publisher.test.ts": {
-    "mtime": 1794913488.950399,
-    "ast_hash": "3344219ae20c8dab6f7b39fecd143282",
-    "semantic_hash": "3344219ae20c8dab6f7b39fecd143282"
+    "mtime": 1794914703.004007,
+    "ast_hash": "630257f5ceb9f5f6757001407448c68b",
+    "semantic_hash": ""
   },
   "tsconfig.build.json": {
     "mtime": 1794913283.530919,

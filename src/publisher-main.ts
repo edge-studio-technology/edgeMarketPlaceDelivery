@@ -24,7 +24,7 @@ const files = config.files ?? {};
 // A file that is missing or over 100 MB stops the start: better now than when a buyer has paid (TC-FR16-08).
 for (const [listingId, f] of Object.entries(files)) {
   const problem = fileProblem(f.path);
-  if (problem) throw new Error(`Configuration: file for listing ${listingId} is ${problem === 'too_large' ? 'larger than 100 MB' : 'missing'}`);
+  if (problem) throw new Error(`Configuration: file for listing ${listingId} is ${problem === 'too_large' ? 'larger than 100 MB' : problem}`);
   if (!/^[0-9a-f]{64}$/i.test(f.fingerprint)) throw new Error(`Configuration: fingerprint for listing ${listingId} must be 64 hex characters`);
 }
 
@@ -32,7 +32,7 @@ const port = Number(process.env.PORT ?? 8443);
 const host = '127.0.0.1';
 // Known only to this process: lets the delivery service recognise its own relay agent.
 const relaySecret = randomBytes(32).toString('hex');
-const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, file: (id) => files[id] ?? null, stream: () => null });
+const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, file: (id) => (Object.hasOwn(files, id) ? files[id] : null), stream: () => null });
 app.listen(port, host, () => console.log(`Publisher delivery service on ${host}:${port}; ${Object.keys(files).length} file listing(s)`));
 
 if (process.env.RELAY_URL) {

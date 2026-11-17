@@ -69,8 +69,6 @@ export function createRelay(deps: RelayDeps) {
     clearTimeout(job.timer);
     clearInterval(job.recheck);
     queued.set(job.publisherId, (queued.get(job.publisherId) ?? []).filter((j) => j !== job));
-    const n = (openByToken.get(job.token) ?? 1) - 1;
-    if (n > 0) openByToken.set(job.token, n); else openByToken.delete(job.token);
   }
 
   // ---- Seller's agent. It proves who it is with the publisher's secret (compared in constant time).
@@ -153,15 +151,24 @@ export function createRelay(deps: RelayDeps) {
 
   // ---- Buyers. Only file and stream paths are relayed.
   app.get('/p/:publisherId/:kind(files|streams)/:listingId', (req, res) => {
+    // GET only. A HEAD (link previewers, mail scanners) would be turned into a real fetch at the seller and end
+    // as a "delivery" of nothing.
+    if (req.method !== 'GET') return res.status(405).set('Allow', 'GET').json({ error: 'method_not_allowed' });
     const { publisherId, listingId } = req.params;
     const kind = req.params.kind as 'files' | 'streams';
     const token = credentialOf(req);
     if (!token) return res.status(401).json({ error: 'credential_required' });
     if ((openByToken.get(token) ?? 0) >= maxOpen) return res.status(429).json({ error: 'too_many_requests' });
+    // Counted from this moment, before the marketplace is asked, so a burst cannot slip past the limit; given
+    // back on every way out (release is safe to call more than once).
+    openByToken.set(token, (openByToken.get(token) ?? 0) + 1);
+    let held = true;
+    const release = () => { if (!held) return; held = false; const n = (openByToken.get(token) ?? 1) - 1; if (n > 0) openByToken.set(token, n); else openByToken.delete(token); };
+    res.on('close', release);
     // The marketplace is told which seller would receive this request, and refuses a listing of another seller:
     // a buyer's credential is never handed to the wrong seller's machine.
     deps.marketplace.check({ token, listingId, sellerId: publisherId }).then((r) => {
-      if (res.destroyed || req.socket.destroyed) return; // the buyer left while the marketplace was being asked
+      if (res.destroyed || req.socket.destroyed) return release(); // the buyer left while the marketplace was being asked
       if (r.decision !== 'ALLOW') return res.status(403).json({ error: 'access_denied', reason: r.reason });
       // Said only to an entitled buyer, so the relay does not tell strangers which sellers are connected.
       if (!online(publisherId)) return res.status(503).json({ error: 'publisher_offline' });
@@ -180,7 +187,7 @@ export function createRelay(deps: RelayDeps) {
         job.upstream?.unpipe(res);
         job.upstream?.destroy();
         if (!res.headersSent) { finish(job); return res.status(403).json({ error: 'access_denied', reason }); }
-        if (!res.writableEnded) res.end(`\n\nevent: end\ndata: ${JSON.stringify({ reason })}\n\n`); // the blank lines close any half-sent event first
+        if (!res.writableEnded) res.end(`event: end\ndata: ${JSON.stringify({ reason })}\n\n`);
       };
       // A relayed stream is asked about again on a timer here too, so revocation also cuts it at the relay.
       if (kind === 'streams') {
@@ -190,12 +197,11 @@ export function createRelay(deps: RelayDeps) {
       }
       jobs.set(job.id, job);
       jobCount++;
-      openByToken.set(token, (openByToken.get(token) ?? 0) + 1);
       res.on('close', () => { if (!job.started) finish(job); });
       const agent = waiting.get(publisherId)?.shift();
       if (agent) { clearTimeout(agent.timer); lastPoll.set(publisherId, Date.now()); agent.res.json(describe(job)); }
       else queued.set(publisherId, [...(queued.get(publisherId) ?? []), job]);
-    }, () => { if (!res.destroyed) res.status(503).json({ error: 'cannot_verify_access' }); });
+    }, () => { release(); if (!res.destroyed) res.status(503).json({ error: 'cannot_verify_access' }); });
   });
 
   // Anything unexpected is answered without details (no stack traces, no file paths).

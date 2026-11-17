@@ -28,6 +28,7 @@ export interface PublisherDeps {
   stream: (listingId: string) => StreamSource | null; // which stream a listing delivers
   requireTls?: boolean; // on in every deployment: plain-HTTP requests are refused (TC-FR16-05, TC-FR17-07)
   recheckMs?: number; // how often a running stream's entitlement is asked about again; at most 30 s
+  keepaliveMs?: number; // a quiet stream sends a comment line this often, so nothing on the way cuts it as idle (default 15 s)
   maxStreamsPerCredential?: number; // open stream connections one credential may hold (default 5)
   // Shared with this seller's relay agent (src/agent.ts): marks a request as coming through the relay and
   // authorises the agent's "the buyer got it" confirmation. Absent: no relay path.
@@ -35,10 +36,10 @@ export interface PublisherDeps {
 }
 
 // Why a file cannot be offered, or null. Checked when a seller configures a file and again before serving.
-export function fileProblem(path: string): 'missing' | 'too_large' | null {
+export function fileProblem(path: string): 'missing' | 'too_large' | 'empty' | null {
   let size: number;
   try { size = statSync(path).size; } catch { return 'missing'; }
-  return size > MAX_FILE_BYTES ? 'too_large' : null;
+  return size > MAX_FILE_BYTES ? 'too_large' : size === 0 ? 'empty' : null; // nothing to deliver is not a product
 }
 
 export function createPublisher(deps: PublisherDeps) {
@@ -61,18 +62,25 @@ export function createPublisher(deps: PublisherDeps) {
   const guard = deliveryGuard({ marketplace: deps.marketplace, listingId: (req) => req.params.listingId });
   // Reports go to the marketplace on a best-effort basis: a failed report must not break the delivery itself.
   const report = (p: Promise<void>) => { p.catch(() => {}); };
-  const fromRelay = (req: express.Request) => deps.relaySecret !== undefined && req.headers['x-relay-secret'] === deps.relaySecret;
+  const fromRelay = (req: express.Request) => !!deps.relaySecret && req.headers['x-relay-secret'] === deps.relaySecret; // an empty secret is no secret
 
   // A listing this seller does not offer is refused before the buyer's credential is used for anything: a
   // credential that arrived here by mistake (or by a misrouted relay request) is never sent on.
   const known = (kind: 'file' | 'stream'): express.RequestHandler => (req, res, next) =>
     (kind === 'file' ? deps.file(req.params.listingId) : deps.stream(req.params.listingId)) ? next() : res.status(404).json({ error: `${kind}_unavailable` });
 
-  // ---- Which parts of a file each credential has received. Ranges are merged; when one range covers the whole
+  // ---- Which parts of a file each purchase has received. Ranges are merged; when one range covers the whole
   // file, the delivery is confirmed to the marketplace, once.
+  // A buyer who resumes later does so with a fresh link (links live five minutes), so parts are added up per
+  // purchase, not per link. The purchase id is read from the link's first part (base64url JSON, the
+  // marketplace's format). This is only a label for adding up: the marketplace has already verified the link.
+  const purchaseOf = (token: string) => {
+    try { const id = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')).entitlementId; if (typeof id === 'string' && id) return `purchase:${id}`; } catch { /* not that format */ }
+    return `link:${token}`;
+  };
   const received = new Map<string, { ranges: [number, number][]; at: number }>();
   function delivered(token: string, listingId: string, start: number, end: number, size: number) {
-    const key = `${listingId}\n${token}`;
+    const key = `${listingId}\n${purchaseOf(token)}`;
     const now = Date.now();
     if (received.size > 1000) for (const [k, v] of received) if (now - v.at > 60 * 60_000) received.delete(k); // credentials live minutes
     const merged: [number, number][] = [];
@@ -81,7 +89,10 @@ export function createPublisher(deps: PublisherDeps) {
       if (b + 1 < s || a > e + 1) merged.push([a, b]); else { s = Math.min(s, a); e = Math.max(e, b); }
     }
     merged.push([s, e]);
-    if (s === 0 && e === size - 1) { received.delete(key); report(deps.marketplace.confirm(token)); }
+    // >= : if the file has become shorter since an earlier part, what was received still covers all of it.
+    if (s === 0 && e >= size - 1) { received.delete(key); report(deps.marketplace.confirm(token)); }
+    // Far more separate pieces than any real download makes: forget them rather than keep growing.
+    else if (merged.length > 64) received.delete(key);
     else received.set(key, { ranges: merged, at: now });
   }
   // Relayed deliveries that have left this machine but are not yet confirmed by the relay, by relay job id.
@@ -94,10 +105,10 @@ export function createPublisher(deps: PublisherDeps) {
     const file = deps.file(listingId)!;
     let size: number;
     try { size = statSync(file.path).size; } catch { size = -1; }
-    if (size < 0 || size > MAX_FILE_BYTES) {
-      const error = size < 0 ? 'file_unavailable' : 'file_too_large';
+    if (size <= 0 || size > MAX_FILE_BYTES) {
+      const error = size <= 0 ? 'file_unavailable' : 'file_too_large';
       report(deps.marketplace.reportError(token, error));
-      return res.status(size < 0 ? 404 : 413).json({ error });
+      return res.status(size <= 0 ? 404 : 413).json({ error });
     }
     // "bytes=<start>-<end>", either end optional. Anything else is answered with the whole file.
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
@@ -115,7 +126,7 @@ export function createPublisher(deps: PublisherDeps) {
       'X-Content-SHA3-256': file.fingerprint, // the attested fingerprint of the whole file, so the buyer can verify it
     });
     // HEAD asks for the headers only (link previewers and mail scanners do this): nothing is delivered.
-    if (req.method === 'HEAD' || size === 0) return res.end();
+    if (req.method === 'HEAD') return res.end();
 
     let sent = 0;
     const body = createReadStream(file.path, { start, end });
@@ -130,6 +141,7 @@ export function createPublisher(deps: PublisherDeps) {
       if (!fromRelay(req) || typeof job !== 'string') return done(); // direct: the buyer's connection took every byte
       // Through the relay: these bytes went to the seller's own agent. They count when the relay says the
       // buyer's download finished; if that never comes, they are forgotten.
+      clearTimeout(awaitingAck.get(job)?.timer);
       awaitingAck.set(job, { done, timer: setTimeout(() => awaitingAck.delete(job), PENDING_ACK_MS).unref() });
     });
     res.on('close', () => { if (!res.writableFinished) { body.destroy(); report(deps.marketplace.reportError(token, 'interrupted')); } });
@@ -163,25 +175,35 @@ export function createPublisher(deps: PublisherDeps) {
     // A comment line straight away: the buyer (and the relay path) sees the stream is open before the first batch.
     res.write(': connected\n\n');
     let ended = false;
+    let replaying = true; // while the batches a reconnecting buyer missed are being written in one go
+    let stop: () => void = () => {};
+    let timer: NodeJS.Timeout | undefined;
+    let keepalive: NodeJS.Timeout | undefined;
+    let backlog = 0; // bytes waiting right after the replay; only what piles up beyond that counts against the buyer
     const send = (event: string, id: number | null, data: string) => {
       if (ended) return;
       res.write(`${id === null ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
       // A buyer who is not reading must not make this machine hold their backlog: they are disconnected and can
-      // reconnect with Last-Event-ID.
-      if (res.writableLength > MAX_STREAM_BUFFER) { cleanup(); res.destroy(); }
+      // reconnect with Last-Event-ID. The replay itself (bounded by what the source holds) is not held against them.
+      if (!replaying && res.writableLength > backlog + MAX_STREAM_BUFFER) { cleanup(); res.destroy(); }
     };
 
     const last = /^\d+$/.test(String(req.headers['last-event-id'] ?? '')) ? Number(req.headers['last-event-id']) : null;
     const oldest = source.oldest();
     if (last !== null && oldest !== null && oldest > last + 1) send('gap', null, JSON.stringify({ missingFrom: last + 1, missingTo: oldest - 1 }));
-    const stop = source.subscribe(last, (b) => {
+    stop = source.subscribe(last, (b) => {
       const records = batchBytes(b);
       // The records text is embedded unchanged, so the buyer can fingerprint exactly what was delivered.
       send('batch', b.batchId, `{"manifest":${JSON.stringify(manifestOf(source.source, b))},"records":${records}}`);
     });
 
+    replaying = false;
+    backlog = res.writableLength;
+    res.on('drain', () => { backlog = 0; }); // the replay has gone out: from here the plain limit applies
+    // A quiet stream still says something regularly, so no proxy or relay on the way cuts it as idle.
+    keepalive = setInterval(() => { if (!ended) res.write(': keepalive\n\n'); }, deps.keepaliveMs ?? 15_000);
     // Asked again on a timer: the moment the marketplace says no (or cannot be asked), the stream ends.
-    const timer = setInterval(() => {
+    timer = setInterval(() => {
       deps.marketplace.check({ token, listingId: req.params.listingId }).then(
         (r) => { if (r.decision !== 'ALLOW') end(r.reason); },
         () => end('cannot_verify_access'),
@@ -192,6 +214,7 @@ export function createPublisher(deps: PublisherDeps) {
       if (ended) return;
       ended = true;
       clearInterval(timer);
+      clearInterval(keepalive);
       stop();
       const n = (openStreams.get(token) ?? 1) - 1;
       if (n > 0) openStreams.set(token, n); else openStreams.delete(token);

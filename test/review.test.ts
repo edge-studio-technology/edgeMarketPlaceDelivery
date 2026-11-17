@@ -72,15 +72,17 @@ describe('review: when a file counts as delivered', () => {
     expect((await ok.arrayBuffer()).byteLength).toBe(BYTES.length);
     await until(() => s.m.confirmed.length === 1);
     expect(s.m.confirmed).toEqual(['token-A']);
-    // HEAD through the relay delivers nothing.
-    await fetch(`${r.origin}/p/PA/files/L-FILE`, { method: 'HEAD', ...as('token-A') }).catch(() => {});
-    // The buyer disconnects right after asking: the seller's agent may still fetch the file, but it is not a delivery.
+    // The buyer disconnects part-way through a large file: the seller's agent may have read all of it locally,
+    // but the buyer does not have it, so it is not a delivery.
+    const big = join(dir, 'big-relay.bin'); writeFileSync(big, randomBytes(40 * 1024 * 1024));
+    const s2 = await seller(s.m, { files: { 'L-BIG': big } });
+    const r2 = await relayFor(s.m, { PA: s2.origin });
     s.m.entitled.add('token-D');
     const ctl = new AbortController();
-    const gone = fetch(`${r.origin}/p/PA/files/L-FILE`, { ...as('token-D'), signal: ctl.signal }).catch(() => null);
-    await until(() => r.app.stats().jobs >= 2);
+    const part = await fetch(`${r2.origin}/p/PA/files/L-BIG`, { ...as('token-D'), signal: ctl.signal });
+    await part.body!.getReader().read(); // the first piece arrives, then the buyer is gone
     ctl.abort();
-    await gone;
+    await until(() => r2.app.stats().open === 0, 5000);
     await quiet(300);
     expect(s.m.confirmed).toEqual(['token-A']);
     await until(() => r.app.stats().open === 0);
@@ -88,6 +90,106 @@ describe('review: when a file counts as delivered', () => {
     // Nobody but the seller's own agent can claim a relayed delivery.
     expect((await fetch(`${s.origin}/relay-ack/whatever`, { method: 'POST' })).status).toBe(403);
     expect((await fetch(`${s.origin}/relay-ack/whatever`, { method: 'POST', headers: { 'X-Relay-Secret': 'guess' } })).status).toBe(403);
+  });
+});
+
+describe('second review: holes left by the first round of fixes', () => {
+  // A raw HTTP exchange that keeps the connection open, as curl or a link previewer does.
+  const raw = async (origin: string, request: string, waitMs = 400) => {
+    const { connect } = await import('node:net');
+    return new Promise<string>((resolve) => {
+      let got = '';
+      const socket = connect(Number(new URL(origin).port), '127.0.0.1', () => socket.write(request));
+      socket.on('data', (d) => { got += d.toString('latin1'); });
+      socket.on('error', () => {});
+      setTimeout(() => { socket.destroy(); resolve(got); }, waitMs);
+    });
+  };
+
+  it('HEAD through the relay delivers nothing and confirms nothing, even when the client keeps the connection open', async () => {
+    const s = await seller();
+    const r = await relayFor(s.m, { PA: s.origin });
+    const wire = await raw(r.origin, 'HEAD /p/PA/files/L-FILE HTTP/1.1\r\nHost: relay\r\nAuthorization: Bearer token-A\r\n\r\n');
+    expect(wire).toContain('HTTP/1.1 405');
+    await quiet(200);
+    expect([s.m.confirmed, r.app.stats().jobs]).toEqual([[], 0]);
+    expect((await fetch(`${r.origin}/p/PA/files/L-FILE`, { method: 'POST', ...as('token-A') })).status).toBe(404);
+  });
+
+  it('a reconnect with a large backlog works, and a dropped slow reader does not use up the credential\'s places', async () => {
+    const s = await seller(undefined, { maxStreams: 3 });
+    for (let n = 1; n <= 6; n++) s.stream.push(batch(n, 1024 * 1024)); // 6 MiB held for replay
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const res = await fetch(`${s.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': '0' }));
+      expect(res.status, `attempt ${attempt}`).toBe(200);
+      const events = await readEvents(res, (e) => e.length === 6, 5000);
+      expect(events.map((e) => e.id), `attempt ${attempt}`).toEqual(['1', '2', '3', '4', '5', '6']);
+    }
+    await until(() => s.stream.subscribers() === 0);
+    // A reader who then stops reading is still dropped, and their place is given back.
+    const stuck = await fetch(`${s.origin}/streams/L-STREAM`, as('token-A'));
+    await until(() => s.stream.subscribers() === 1);
+    for (let n = 7; n <= 46; n++) s.stream.push(batch(n, 1024 * 1024));
+    await until(() => s.stream.subscribers() === 0);
+    await stuck.body?.cancel().catch(() => {});
+    expect((await fetch(`${s.origin}/streams/L-STREAM`, as('token-A'))).status).toBe(200);
+  }, 30_000);
+
+  it('the relay\'s per-credential limit holds when many requests arrive while the marketplace is still being asked', async () => {
+    const m = fakeMarketplace();
+    const s = await seller(m);
+    const r = await relayFor(m, { PA: s.origin }, { maxOpen: 2 });
+    m.delayMs = 100;
+    const all = await Promise.all(Array.from({ length: 12 }, () => fetch(`${r.origin}/p/PA/streams/L-STREAM`, as('token-A'))));
+    expect(all.filter((x) => x.status === 200)).toHaveLength(2);
+    expect(all.filter((x) => x.status === 429)).toHaveLength(10);
+    await Promise.all(all.map((x) => x.body?.cancel().catch(() => {})));
+    await until(() => r.app.stats().open === 0);
+    // Refused and finished requests give their place back.
+    m.delayMs = 0;
+    expect((await fetch(`${r.origin}/p/PA/files/L-FILE`, as('token-A'))).status).toBe(200);
+  });
+
+  it('a quiet relayed stream is kept open by keep-alive lines instead of being cut as idle', async () => {
+    const m = fakeMarketplace();
+    const stream = memorySource('SRC-V');
+    const pub = await serve(createPublisher({ marketplace: m.api, keepaliveMs: 100, file: () => null, stream: () => stream }));
+    const app = createRelay({ marketplace: m.api, publishers: SECRET, pollMs: 300, idleMs: 400 });
+    const relay = await serve(app);
+    const stop = new AbortController();
+    void runAgent({ relayUrl: relay.origin, publisherId: 'PA', secret: SECRET.PA, localOrigin: pub.origin, signal: stop.signal });
+    cleanup.push(() => stop.abort(), relay.close, pub.close);
+    await until(() => app.online('PA'));
+    const res = await fetch(`${relay.origin}/p/PA/streams/L-STREAM`, as('token-A'));
+    const reading = readEvents(res, (e) => e.length === 1, 3000);
+    await quiet(1200); // three times the idle limit, with no batch at all
+    stream.push(batch(1));
+    expect((await reading).map((e) => [e.event, e.id])).toEqual([['batch', '1']]);
+  });
+
+  it('a download resumed with a fresh link for the same purchase still adds up; a shrunken or empty file is handled', async () => {
+    const m = fakeMarketplace();
+    // Two links of the same purchase, shaped like the marketplace's (payload.signature); a third from another purchase.
+    const link = (entitlementId: string, n: number) => `${Buffer.from(JSON.stringify({ entitlementId, n })).toString('base64url')}.${'s'.repeat(40)}${n}`;
+    const [first, fresh, other] = [link('ent-1', 1), link('ent-1', 2), link('ent-2', 3)];
+    for (const t of [first, fresh, other]) m.entitled.add(t);
+    const s = await seller(m);
+    const half = BYTES.length / 2;
+    await (await fetch(`${s.origin}/files/L-FILE`, as(first, { Range: `bytes=0-${half - 1}` }))).arrayBuffer();
+    await (await fetch(`${s.origin}/files/L-FILE`, as(other, { Range: `bytes=${half}-` }))).arrayBuffer(); // another purchase: does not count
+    await quiet(50);
+    expect(m.confirmed).toEqual([]);
+    await (await fetch(`${s.origin}/files/L-FILE`, as(fresh, { Range: `bytes=${half}-` }))).arrayBuffer();
+    await until(() => m.confirmed.length === 1);
+    expect(m.confirmed).toEqual([fresh]); // confirmed with the link that is still valid
+    // An empty file cannot be offered.
+    const empty = join(dir, 'empty.bin'); writeFileSync(empty, '');
+    const { fileProblem } = await import('../src/publisher.js');
+    expect(fileProblem(empty)).toBe('empty');
+    // An empty relay secret is no secret.
+    const open = await serve(createPublisher({ marketplace: m.api, relaySecret: '', file: () => null, stream: () => null }));
+    cleanup.push(open.close);
+    expect((await fetch(`${open.origin}/relay-ack/x`, { method: 'POST', headers: { 'X-Relay-Secret': '' } })).status).toBe(403);
   });
 });
 
