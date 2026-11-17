@@ -93,6 +93,8 @@ export function createPublisher(deps: PublisherDeps) {
     }
     res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
     res.flushHeaders();
+    // A comment line straight away: the buyer (and the relay path) sees the stream is open before the first batch.
+    res.write(': connected\n\n');
     const send = (event: string, id: number | null, data: string) => res.write(`${id === null ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
 
     const last = /^\d+$/.test(String(req.headers['last-event-id'] ?? '')) ? Number(req.headers['last-event-id']) : null;

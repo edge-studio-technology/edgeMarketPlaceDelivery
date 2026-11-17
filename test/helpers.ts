@@ -8,6 +8,7 @@ export function fakeMarketplace() {
   const state = {
     entitled: new Set<string>(['token-A']), // credentials the marketplace currently allows
     down: false, // true: the marketplace cannot be reached
+    only: {} as Record<string, string>, // credential -> the one listing it is valid for
     checks: [] as { token: string; listingId: string }[],
     confirmed: [] as string[],
     errors: [] as { token: string; reason: string }[],
@@ -16,6 +17,9 @@ export function fakeMarketplace() {
     async check(body) {
       if (state.down) throw new Error('marketplace unreachable');
       state.checks.push(body);
+      // `only` narrows a credential to one listing (a real credential is bound to the product it was issued for).
+      const bound = state.only[body.token];
+      if (bound && bound !== body.listingId) return { decision: 'DENY', reason: 'wrong_listing' };
       return state.entitled.has(body.token) ? { decision: 'ALLOW', reason: 'ok' } : { decision: 'DENY', reason: body.token === 'token-expired' ? 'expired_token' : 'not_entitled' };
     },
     async confirm(token) { state.confirmed.push(token); },
@@ -51,6 +55,7 @@ export async function readEvents(res: Response, until: (events: SseEvent[]) => b
     while ((cut = buffer.indexOf('\n\n')) >= 0) {
       const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
       const field = (name: string) => block.split('\n').find((l) => l.startsWith(`${name}: `))?.slice(name.length + 2) ?? null;
+      if (field('event') === null && field('data') === null) continue; // a comment line (": connected")
       events.push({ id: field('id'), event: field('event') ?? 'message', data: field('data') ?? '' });
     }
   }
