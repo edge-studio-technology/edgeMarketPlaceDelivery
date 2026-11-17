@@ -2,44 +2,59 @@
 // internet (NAT, firewall, no port forwarding). Nothing is opened on the seller's router:
 //   1. The seller's agent (src/agent.ts) connects OUT to the relay and waits:    GET  /agent/poll
 //   2. A buyer asks the relay for a file or stream:                              GET  /p/<publisher>/files/<listing>
-//   3. The relay checks the buyer's entitlement with the marketplace ITSELF (TC-X01-04), then hands the
-//      request to the waiting agent.
+//   3. The relay checks the buyer's entitlement with the marketplace ITSELF (TC-X01-04), naming the seller it
+//      would hand the request to; the marketplace refuses if the listing is another seller's. Only then is the
+//      request (with the buyer's credential) handed to that seller's waiting agent.
 //   4. The agent fetches it from the seller's own delivery service and sends it up: POST /agent/respond/<job>
-//   5. The relay pipes that upload straight into the buyer's download.
+//   5. The relay pipes that upload straight into the buyer's download, and tells the agent whether the buyer
+//      received all of it.
 // PAYLOAD RULE (TC-FR16-10, TC-X01-03): data passes through memory only, a chunk at a time, with back-pressure
 // (a slow buyer slows the seller's upload instead of filling memory). Nothing is written to disk, nothing is
 // cached, bodies are never logged. An offline seller is reported as offline; the relay never pretends.
+// A seller's agent is trusted only for its own listings: it cannot answer another seller's jobs, and what it
+// sends is boxed in (announced length enforced, connection closed after each response, never shown as a page).
 
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import express from 'express';
-import { credentialOf, type Marketplace } from './guard.js';
+import { credentialOf, recheckInterval, type Marketplace } from './guard.js';
 
 export interface RelayDeps {
   marketplace: Pick<Marketplace, 'check'>;
-  publishers: Record<string, string>; // publisher id -> the secret its agent presents
-  pollMs?: number; // how long an agent's poll waits for work before it is answered empty (default 25 s)
+  publishers: Record<string, string>; // publisher (seller) id -> the secret its agent presents
+  pollMs?: number; // how long an agent's poll waits for work before it is answered empty (default 10 s)
   jobTimeoutMs?: number; // how long a buyer waits for the seller to start answering (default 30 s)
   recheckMs?: number; // how often a relayed stream's entitlement is asked about again; at most 30 s
+  idleMs?: number; // a seller's upload that sends nothing for this long is cut (default 60 s)
+  maxOpenPerCredential?: number; // requests in progress one credential may have (default 8)
+  maxQueuedPerPublisher?: number; // requests waiting for one seller's agent (default 200)
 }
 
 // A buyer's request on its way to a seller. It holds connections and headers, never payload.
-interface Job { id: string; publisherId: string; path: string; token: string; headers: Record<string, string>; res: ServerResponse; timer: NodeJS.Timeout; recheck?: NodeJS.Timeout; upstream?: IncomingMessage }
+interface Job {
+  id: string; publisherId: string; kind: 'files' | 'streams'; path: string; token: string; headers: Record<string, string>;
+  res: ServerResponse; timer: NodeJS.Timeout; recheck?: NodeJS.Timeout; upstream?: IncomingMessage; started: boolean;
+}
 // What is passed on of the seller's response headers; everything else is dropped.
-const PASS_HEADERS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'x-content-sha3-256', 'cache-control'];
+const PASS_HEADERS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'x-content-sha3-256'];
 
 export function createRelay(deps: RelayDeps) {
   const app = express();
   app.disable('x-powered-by');
-  const pollMs = deps.pollMs ?? 25_000;
+  app.set('trust proxy', 'loopback');
+  const pollMs = deps.pollMs ?? 10_000;
   const jobTimeoutMs = deps.jobTimeoutMs ?? 30_000;
-  const recheckMs = Math.min(deps.recheckMs ?? 30_000, 30_000);
+  const recheckMs = recheckInterval(deps.recheckMs);
+  const idleMs = deps.idleMs ?? 60_000;
+  const maxOpen = deps.maxOpenPerCredential ?? 8;
+  const maxQueued = deps.maxQueuedPerPublisher ?? 200;
 
   // Per publisher: agent polls that are waiting for work, requests waiting for an agent, and when it last polled.
   const waiting = new Map<string, { res: express.Response; timer: NodeJS.Timeout }[]>();
   const queued = new Map<string, Job[]>();
   const lastPoll = new Map<string, number>();
   const jobs = new Map<string, Job>(); // handed out or queued, not yet finished
+  const openByToken = new Map<string, number>();
   let jobCount = 0; // total ever accepted (a counter for monitoring and tests)
   let peakBufferedBytes = 0; // the most payload ever waiting in the relay's memory for one buyer, in bytes
 
@@ -48,13 +63,21 @@ export function createRelay(deps: RelayDeps) {
   // State for monitoring. `buffered` is always 0: there is no payload store to count.
   const stats = () => ({ jobs: jobCount, open: jobs.size, waitingAgents: [...waiting.values()].reduce((n, w) => n + w.length, 0), buffered: 0, peakBufferedBytes });
 
-  const finish = (job: Job) => { clearTimeout(job.timer); clearInterval(job.recheck); jobs.delete(job.id); };
+  // Releases everything a job holds, exactly once.
+  function finish(job: Job) {
+    if (!jobs.delete(job.id)) return;
+    clearTimeout(job.timer);
+    clearInterval(job.recheck);
+    queued.set(job.publisherId, (queued.get(job.publisherId) ?? []).filter((j) => j !== job));
+    const n = (openByToken.get(job.token) ?? 1) - 1;
+    if (n > 0) openByToken.set(job.token, n); else openByToken.delete(job.token);
+  }
 
   // ---- Seller's agent. It proves who it is with the publisher's secret (compared in constant time).
   const agentOnly: express.RequestHandler = (req, res, next) => {
     const id = String(req.headers['x-publisher'] ?? '');
     const given = Buffer.from(/^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '');
-    const expected = Buffer.from(deps.publishers[id] ?? '');
+    const expected = Buffer.from(Object.hasOwn(deps.publishers, id) && typeof deps.publishers[id] === 'string' ? deps.publishers[id] : '');
     if (!expected.length || given.length !== expected.length || !timingSafeEqual(given, expected)) return res.status(401).json({ error: 'unauthorised' });
     res.locals.publisherId = id;
     next();
@@ -70,70 +93,115 @@ export function createRelay(deps: RelayDeps) {
     const entry = { res, timer: setTimeout(() => { remove(); res.status(204).end(); }, pollMs) };
     const remove = () => { lastPoll.set(id, Date.now()); waiting.set(id, (waiting.get(id) ?? []).filter((w) => w !== entry)); };
     waiting.set(id, [...(waiting.get(id) ?? []), entry]);
-    req.on('close', () => { clearTimeout(entry.timer); remove(); });
+    res.on('close', () => { clearTimeout(entry.timer); remove(); });
   });
 
   // The agent sends the seller's response for a job. The request body IS the payload: it is piped into the
-  // buyer's response and never read into a variable.
+  // buyer's response and never read into a variable. The agent is answered when the buyer's download is over:
+  // { relayed: true } only if the buyer received all of it.
   app.post('/agent/respond/:jobId', agentOnly, (req: IncomingMessage & express.Request, res) => {
     const job = jobs.get(req.params.jobId);
-    if (!job || job.publisherId !== res.locals.publisherId || job.res.headersSent) return res.status(404).json({ error: 'unknown_job' });
-    clearTimeout(job.timer);
+    if (!job || job.publisherId !== res.locals.publisherId || job.started) return res.status(404).json({ error: 'unknown_job' });
+    job.started = true;
+    const buyer = job.res;
+    // What the agent says about the response is checked before anything reaches the buyer.
     const status = Number(req.headers['x-relay-status']);
-    let headers: Record<string, string> = {};
-    try { headers = JSON.parse(String(req.headers['x-relay-headers'] ?? '{}')); } catch { /* none */ }
-    job.res.statusCode = Number.isInteger(status) && status >= 200 && status < 600 ? status : 502;
-    for (const h of PASS_HEADERS) if (typeof headers[h] === 'string') job.res.setHeader(h, headers[h]);
-    job.res.setHeader('cache-control', 'no-store');
+    let headers: Record<string, unknown> = {};
+    try { const h = JSON.parse(String(req.headers['x-relay-headers'] ?? '{}')); if (h && typeof h === 'object') headers = h; } catch { /* none */ }
+    const clean = (v: unknown) => typeof v === 'string' && /^[\x20-\x7e]*$/.test(v); // printable, no line breaks
+    const length = headers['content-length'];
+    const bad = !Number.isInteger(status) || status < 200 || status > 599
+      || PASS_HEADERS.some((h) => headers[h] !== undefined && !clean(headers[h]))
+      || (length !== undefined && !/^\d{1,15}$/.test(String(length)));
+    if (bad) {
+      finish(job);
+      buyer.statusCode = 502;
+      buyer.setHeader('content-type', 'application/json');
+      buyer.end(JSON.stringify({ error: 'bad_publisher_response' }));
+      req.resume();
+      return res.status(400).json({ error: 'bad_response_description' });
+    }
+    buyer.statusCode = status;
+    for (const h of PASS_HEADERS) if (headers[h] !== undefined) buyer.setHeader(h, headers[h] as string);
+    buyer.setHeader('cache-control', 'no-store');
+    buyer.setHeader('x-content-type-options', 'nosniff');
+    if (job.kind === 'files') buyer.setHeader('content-disposition', 'attachment'); // saved, never shown as a page
+    // One response per connection: whatever a seller's agent sends can never spill into another buyer's response.
+    buyer.setHeader('connection', 'close');
+    clearTimeout(job.timer);
     job.upstream = req;
-    job.res.flushHeaders(); // a stream's buyer sees the connection open before the first batch
-    req.pipe(job.res); // memory only, chunk by chunk, with back-pressure
-    req.on('data', () => { peakBufferedBytes = Math.max(peakBufferedBytes, job.res.writableLength); });
-    req.on('end', () => { finish(job); res.json({ relayed: true }); });
-    req.on('error', () => { finish(job); job.res.destroy(); });
-    job.res.on('close', () => { if (!req.complete) req.destroy(); }); // the buyer left: stop the seller's upload
+    buyer.flushHeaders(); // a stream's buyer sees the connection open before the first batch
+
+    // The announced length is enforced: more is cut off and the connection dropped; less is not a full delivery.
+    const announced = length === undefined ? null : Number(length);
+    let passed = 0;
+    req.on('data', (chunk: Buffer) => {
+      passed += chunk.length;
+      if (announced !== null && passed > announced) { req.unpipe(buyer); req.destroy(); return buyer.destroy(); }
+      peakBufferedBytes = Math.max(peakBufferedBytes, buyer.writableLength);
+    });
+    req.setTimeout(idleMs, () => { req.destroy(); buyer.destroy(); }); // a seller that stops sending does not hold the buyer forever
+    req.pipe(buyer); // memory only, chunk by chunk, with back-pressure
+    req.on('error', () => buyer.destroy());
+    buyer.on('finish', () => { if (!res.headersSent) res.json({ relayed: announced === null || passed === announced }); });
+    buyer.on('close', () => {
+      finish(job);
+      if (!req.complete) req.destroy(); // the buyer left: stop the seller's upload
+      if (!res.headersSent && !res.destroyed) res.status(410).json({ relayed: false });
+    });
   });
 
   // ---- Buyers. Only file and stream paths are relayed.
   app.get('/p/:publisherId/:kind(files|streams)/:listingId', (req, res) => {
-    const { publisherId, kind, listingId } = req.params;
-    if (!online(publisherId)) return res.status(503).json({ error: 'publisher_offline' });
+    const { publisherId, listingId } = req.params;
+    const kind = req.params.kind as 'files' | 'streams';
     const token = credentialOf(req);
     if (!token) return res.status(401).json({ error: 'credential_required' });
-    const refuse = (reason: string) => res.status(403).json({ error: 'access_denied', reason });
-    deps.marketplace.check({ token, listingId }).then((r) => {
-      if (r.decision !== 'ALLOW') return refuse(r.reason);
+    if ((openByToken.get(token) ?? 0) >= maxOpen) return res.status(429).json({ error: 'too_many_requests' });
+    // The marketplace is told which seller would receive this request, and refuses a listing of another seller:
+    // a buyer's credential is never handed to the wrong seller's machine.
+    deps.marketplace.check({ token, listingId, sellerId: publisherId }).then((r) => {
+      if (res.destroyed || req.socket.destroyed) return; // the buyer left while the marketplace was being asked
+      if (r.decision !== 'ALLOW') return res.status(403).json({ error: 'access_denied', reason: r.reason });
+      // Said only to an entitled buyer, so the relay does not tell strangers which sellers are connected.
       if (!online(publisherId)) return res.status(503).json({ error: 'publisher_offline' });
+      if ((queued.get(publisherId)?.length ?? 0) >= maxQueued) return res.status(503).json({ error: 'publisher_busy' });
       const headers: Record<string, string> = {};
       for (const h of ['range', 'last-event-id']) if (typeof req.headers[h] === 'string') headers[h] = req.headers[h] as string;
       const job: Job = {
-        id: randomUUID(), publisherId, token, headers, res, path: `/${kind}/${encodeURIComponent(listingId)}`,
+        id: randomUUID(), publisherId, kind, token, headers, res, started: false, path: `/${kind}/${encodeURIComponent(listingId)}`,
         // The seller did not start answering in time: the buyer is told, and the job is dropped.
-        timer: setTimeout(() => { finish(job); dequeue(job); if (!res.headersSent) res.status(504).json({ error: 'publisher_timeout' }); }, jobTimeoutMs),
+        timer: setTimeout(() => { finish(job); if (!res.headersSent) res.status(504).json({ error: 'publisher_timeout' }); }, jobTimeoutMs),
       };
       // Ends a relayed stream from the relay's side: the seller's upload is detached and stopped, and the buyer
-      // gets a final "end" event with the reason, like the one the seller's own service sends.
+      // gets a final "end" event with the reason (or a plain refusal, if nothing had been sent yet).
       const cut = (reason: string) => {
         clearInterval(job.recheck);
         job.upstream?.unpipe(res);
         job.upstream?.destroy();
-        if (!res.writableEnded) res.end(res.headersSent ? `event: end\ndata: ${JSON.stringify({ reason })}\n\n` : undefined);
+        if (!res.headersSent) { finish(job); return res.status(403).json({ error: 'access_denied', reason }); }
+        if (!res.writableEnded) res.end(`\n\nevent: end\ndata: ${JSON.stringify({ reason })}\n\n`); // the blank lines close any half-sent event first
       };
       // A relayed stream is asked about again on a timer here too, so revocation also cuts it at the relay.
       if (kind === 'streams') {
         job.recheck = setInterval(() => {
-          deps.marketplace.check({ token, listingId }).then((again) => { if (again.decision !== 'ALLOW') cut(again.reason); }, () => cut('cannot_verify_access'));
+          deps.marketplace.check({ token, listingId, sellerId: publisherId }).then((again) => { if (again.decision !== 'ALLOW') cut(again.reason); }, () => cut('cannot_verify_access'));
         }, recheckMs);
       }
       jobs.set(job.id, job);
       jobCount++;
-      res.on('close', () => { finish(job); dequeue(job); });
+      openByToken.set(token, (openByToken.get(token) ?? 0) + 1);
+      res.on('close', () => { if (!job.started) finish(job); });
       const agent = waiting.get(publisherId)?.shift();
       if (agent) { clearTimeout(agent.timer); lastPoll.set(publisherId, Date.now()); agent.res.json(describe(job)); }
       else queued.set(publisherId, [...(queued.get(publisherId) ?? []), job]);
-    }, () => res.status(503).json({ error: 'cannot_verify_access' }));
+    }, () => { if (!res.destroyed) res.status(503).json({ error: 'cannot_verify_access' }); });
   });
-  const dequeue = (job: Job) => queued.set(job.publisherId, (queued.get(job.publisherId) ?? []).filter((j) => j !== job));
 
+  // Anything unexpected is answered without details (no stack traces, no file paths).
+  app.use((err: { status?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    if (res.headersSent) return res.destroy();
+    res.status(err.status === 400 ? 400 : 500).json({ error: err.status === 400 ? 'bad_request' : 'internal' });
+  });
   return Object.assign(app, { online, stats });
 }

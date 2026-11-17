@@ -26,13 +26,13 @@ const SECRET = 'publisher-pa-relay-secret';
 async function setup(files: Record<string, string>, opts: { startAgent?: boolean; recheckMs?: number } = {}) {
   const m = fakeMarketplace();
   const stream = memorySource('SRC-V');
-  const pub = await serve(createPublisher({ marketplace: m.api, recheckMs: opts.recheckMs, file: (id) => files[id] ? { path: files[id], fingerprint: 'f'.repeat(64) } : null, stream: (id) => id === 'L-STREAM' ? stream : null }));
+  const pub = await serve(createPublisher({ marketplace: m.api, relaySecret: 'local-relay-secret', recheckMs: opts.recheckMs, file: (id) => files[id] ? { path: files[id], fingerprint: 'f'.repeat(64) } : null, stream: (id) => id === 'L-STREAM' ? stream : null }));
   const relayApp = createRelay({ marketplace: m.api, publishers: { PA: SECRET }, recheckMs: opts.recheckMs, pollMs: 300, jobTimeoutMs: 1500 });
   const relay = await serve(relayApp);
   cleanup.push(pub.close, relay.close);
   const startAgent = () => {
     const stop = new AbortController();
-    void runAgent({ relayUrl: relay.origin, publisherId: 'PA', secret: SECRET, localOrigin: pub.origin, signal: stop.signal });
+    void runAgent({ relayUrl: relay.origin, publisherId: 'PA', secret: SECRET, localOrigin: pub.origin, localSecret: 'local-relay-secret', signal: stop.signal });
     cleanup.push(() => stop.abort());
     return () => stop.abort();
   };
@@ -100,7 +100,6 @@ describe('X-01 #1350 relay for publishers behind NAT', () => {
       void runAgent({ relayUrl: relay.origin, publisherId: 'PA', secret: SECRET, localOrigin: seller.origin, signal: stop.signal });
       cleanup.push(() => stop.abort(), relay.close, seller.close);
       await until(() => relayApp.online('PA'));
-      const tmpBefore = readdirSync(tmpdir()).length;
       const res = await fetch(`${relay.origin}/p/PA/files/L-BIG`, as('token-A'));
       // The buyer reads slowly at first. With back-pressure the seller is slowed down too, so the amount "in
       // flight" (produced by the seller, not yet read by the buyer) stays small: it is all that any buffer on the
@@ -112,9 +111,9 @@ describe('X-01 #1350 relay for publishers behind NAT', () => {
         peakInFlight = Math.max(peakInFlight, sent - received);
       }
       expect([res.status, received]).toEqual([200, TOTAL]);
-      // Nothing on disk: not in the relay's working folder, and no new temporary files.
+      // Nothing on disk in the relay's working folder. (The relay's code has no file-writing call at all; see the
+      // source check in test/review.test.ts.)
       expect(readdirSync(workdir)).toEqual([]);
-      expect(readdirSync(tmpdir()).length).toBeLessThanOrEqual(tmpBefore);
       // Only short-lived memory buffers: of the 1 GB, never more than a few dozen MiB were in flight at once.
       expect(peakInFlight).toBeLessThan(64 * MIB);
       expect(relayApp.stats().peakBufferedBytes).toBeLessThan(8 * MIB); // the relay's own outgoing buffer, at its fullest
@@ -151,7 +150,9 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
       await until(() => !s.relayApp.online('PA'), 3000);
       const off = await fetch(s.via('/files/L-FILE'), as('token-A'));
       expect([off.status, await off.json()]).toEqual([503, { error: 'publisher_offline' }]);
-      expect((await fetch(`${s.relay.origin}/p/NOBODY/files/L-FILE`, as('token-A'))).status).toBe(503);
+      expect((await fetch(`${s.relay.origin}/p/NOBODY/files/L-FILE`, as('token-A'))).status).toBe(403); // not that seller's listing
+      // Strangers are not told which sellers are connected: without an entitlement the answer is a plain refusal.
+      expect((await fetch(s.via('/files/L-FILE'), as('token-B'))).status).toBe(403);
       // Back online: served again, with nobody having to do anything at the relay.
       s.startAgent();
       await until(() => s.relayApp.online('PA'));

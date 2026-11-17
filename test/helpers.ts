@@ -9,14 +9,19 @@ export function fakeMarketplace() {
     entitled: new Set<string>(['token-A']), // credentials the marketplace currently allows
     down: false, // true: the marketplace cannot be reached
     only: {} as Record<string, string>, // credential -> the one listing it is valid for
+    sellerOf: {} as Record<string, string>, // listing -> its seller, where a test has more than one seller
+    delayMs: 0, // how long a check takes
     checks: [] as { token: string; listingId: string }[],
     confirmed: [] as string[],
     errors: [] as { token: string; reason: string }[],
   };
   const api: Marketplace = {
     async check(body) {
+      if (state.delayMs) await new Promise((r) => setTimeout(r, state.delayMs));
       if (state.down) throw new Error('marketplace unreachable');
-      state.checks.push(body);
+      state.checks.push({ token: body.token, listingId: body.listingId });
+      // A relay names the seller it would route to; a listing of another seller is refused.
+      if (body.sellerId !== undefined && (state.sellerOf[body.listingId] ?? 'PA') !== body.sellerId) return { decision: 'DENY', reason: 'wrong_seller' };
       // `only` narrows a credential to one listing (a real credential is bound to the product it was issued for).
       const bound = state.only[body.token];
       if (bound && bound !== body.listingId) return { decision: 'DENY', reason: 'wrong_listing' };

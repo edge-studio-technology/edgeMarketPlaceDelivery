@@ -8,7 +8,9 @@ import type express from 'express';
 // The three calls a delivery service makes to the marketplace (see src/marketplace.ts for the real client).
 export interface Marketplace {
   // POST /api/delivery/check: may this credential access this listing right now?
-  check(body: { token: string; listingId: string }): Promise<{ decision: string; reason: string }>;
+  // sellerId is sent by the relay only: the seller it is about to hand the request to. The marketplace refuses
+  // if the listing belongs to someone else.
+  check(body: { token: string; listingId: string; sellerId?: string }): Promise<{ decision: string; reason: string }>;
   // POST /api/delivery/confirm: the file was delivered in full (the sale becomes "earned").
   confirm(token: string): Promise<void>;
   // POST /api/delivery/errors: a delivery failed, and why.
@@ -21,6 +23,10 @@ export function credentialOf(req: express.Request): string | undefined {
   return bearer ?? (typeof req.query.token === 'string' ? req.query.token : undefined);
 }
 
+// How often a running stream's entitlement is asked about again. Configurable downwards only: never more than
+// 30 s, so that with the marketplace's own propagation a revoked buyer is cut off within 60 s (D-04).
+export const recheckInterval = (ms?: number) => Math.min(ms && ms > 0 ? ms : 30_000, 30_000);
+
 // A request that passed the guard carries the credential it was allowed with.
 export type GuardedRequest = express.Request & { credential?: string };
 
@@ -30,6 +36,9 @@ export function deliveryGuard(opts: { marketplace: Pick<Marketplace, 'check'>; l
     if (!token) return res.status(401).json({ error: 'credential_required' });
     opts.marketplace.check({ token, listingId: opts.listingId(req) }).then(
       (r) => {
+        // The buyer may have left while the marketplace was being asked: then there is nobody to serve, and
+        // starting anything now would never be cleaned up.
+        if (res.destroyed || req.socket.destroyed) return;
         if (r.decision !== 'ALLOW') return res.status(403).json({ error: 'access_denied', reason: r.reason });
         req.credential = token;
         next();

@@ -60,8 +60,12 @@ describe('FR-16 file delivery at the seller boundary', () => {
     await ok.arrayBuffer();
     const expired = await fetch(`${p.origin}/files/L-FILE?token=token-expired`);
     expect([expired.status, await expired.json()]).toEqual([403, { error: 'access_denied', reason: 'expired_token' }]);
-    // A's link used for another listing is refused by the marketplace check (it is bound to one product).
-    expect(p.m.checks.at(-1)).toEqual({ token: 'token-expired', listingId: 'L-FILE' });
+    // A link is bound to one product: A's link for L-FILE does not open another listing of the same seller.
+    const other = await publisher({ files: { 'L-OTHER': FILE } });
+    other.m.only['token-A'] = 'L-FILE';
+    const cross = await fetch(`${other.origin}/files/L-OTHER?token=token-A`);
+    expect([cross.status, await cross.json()]).toEqual([403, { error: 'access_denied', reason: 'wrong_listing' }]);
+    expect((await fetch(`${other.origin}/files/L-FILE?token=token-A`)).status).toBe(200);
     expect(ok.headers.get('cache-control')).toBe('no-store'); // no proxy or browser may keep a copy to share
   });
 
@@ -181,7 +185,7 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     const events = await reading;
     expect(events.map((e) => e.event)).toEqual(['batch', 'end']);
     expect(JSON.parse(events[1].data)).toEqual({ reason: 'not_entitled' });
-    p.stream.push(batch(2)); // nothing more reaches the old connection
+    expect(p.stream.subscribers()).toBe(0); // nothing more can reach the old connection
     expect((await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'))).status).toBe(403); // and a new one is refused
     // In a deployment the interval can be shortened but never set above 30 s, so the cut-off is within 60 s.
     const slow = await publisher({ recheckMs: 10 * 60_000 });

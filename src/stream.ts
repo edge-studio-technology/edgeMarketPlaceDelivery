@@ -45,6 +45,7 @@ export interface StreamSource {
   source: string;
   oldest(): number | null;
   subscribe(after: number | null, onBatch: (b: Batch) => void): () => void;
+  subscribers(): number; // how many connections are listening right now
 }
 
 // A stream source kept in memory: the publisher pushes batches in; the last `keep` are held so a subscriber who
@@ -55,6 +56,7 @@ export function memorySource(source: string, keep = 100) {
   return {
     source,
     oldest: () => held[0]?.batchId ?? null,
+    subscribers: () => listeners.size,
     push(b: Batch) {
       held.push(b);
       if (held.length > keep) held.shift();
