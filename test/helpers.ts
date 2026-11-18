@@ -2,6 +2,7 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import type express from 'express';
 import type { Marketplace } from '../src/guard.js';
+import { afterEach } from 'vitest';
 
 // A stand-in for the marketplace: the test decides who is entitled, and sees every call made to it.
 export function fakeMarketplace() {
@@ -68,3 +69,16 @@ export async function readEvents(res: Response, until: (events: SseEvent[]) => b
   return events;
 }
 export const until = async (cond: () => boolean, ms = 2000) => { const end = Date.now() + ms; while (!cond() && Date.now() < end) await new Promise((r) => setTimeout(r, 5)); };
+
+// fetch for tests. Many tests look only at a response's status; a body nobody reads stays paused in Node's fetch,
+// and when its connection closes later undici (seen on Node 24.22) crashes with an internal assertion. A real
+// client reads what it asked for, so after each test every body that was not read is cancelled.
+const responses: Response[] = [];
+export async function fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+  const res = await globalThis.fetch(input, init);
+  responses.push(res);
+  return res;
+}
+afterEach(async () => {
+  await Promise.all(responses.splice(0).map((r) => (r.bodyUsed ? undefined : r.body?.cancel().catch(() => {}))));
+});

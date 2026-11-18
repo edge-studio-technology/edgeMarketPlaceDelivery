@@ -8,7 +8,7 @@ export function marketplaceClient(baseUrl: string, fetchImpl: typeof fetch = fet
     const res = await fetchImpl(`${baseUrl.replace(/\/$/, '')}${path}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`Marketplace answered ${res.status} for ${path}`);
+    if (!res.ok) { await res.body?.cancel().catch(() => {}); throw new Error(`Marketplace answered ${res.status} for ${path}`); } // never leave a body unread (see src/agent.ts)
     return res.json() as Promise<Record<string, unknown>>;
   };
   return {

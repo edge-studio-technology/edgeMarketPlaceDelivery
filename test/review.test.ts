@@ -8,7 +8,7 @@ import { recheckInterval } from '../src/guard.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
 
 // Own tests from the security review of this repository (2026-11-17). Each one fails if its fix is removed.
 

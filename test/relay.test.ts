@@ -7,7 +7,7 @@ import { runAgent } from '../src/agent.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
 
 // The relay path for sellers behind NAT (Decision D-01, X-01 #1350): the seller's machine connects OUT to the
 // relay; buyers connect to the relay; data passes through the relay's memory only. Local runs over real

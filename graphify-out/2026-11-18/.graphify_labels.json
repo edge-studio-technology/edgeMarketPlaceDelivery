@@ -1,6 +1,6 @@
 {
   "0": "publisher.test.ts",
-  "1": "publisher.ts",
+  "1": "relay.ts",
   "2": "package.json",
   "3": "devDependencies",
   "4": "compilerOptions",
@@ -8,5 +8,7 @@
   "6": "publisher-main.ts",
   "7": "vitest.config.ts",
   "8": "review.test.ts",
-  "9": "StreamSource"
+  "9": "publisher.ts",
+  "10": "Edge Studio Data Marketplace: delivery",
+  "11": "CLAUDE.md"
 }

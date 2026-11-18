@@ -54,12 +54,14 @@ export async function runAgent(opts: {
         ...({ duplex: 'half' } as object), // the body is a stream that is sent while it is still being read
         headers: { ...auth, 'X-Relay-Status': String(res.status), 'X-Relay-Headers': JSON.stringify(headers) },
       });
-      relayed = up.ok && (await up.json().catch(() => ({})) as { relayed?: boolean }).relayed === true;
+      // Every answer body is read or cancelled: Node's fetch (undici, seen on 24.22) crashes the process with an
+      // internal assertion when a socket closes under a body that was left unread.
+      relayed = up.ok ? (await up.json().catch(() => ({})) as { relayed?: boolean }).relayed === true : (await up.body?.cancel().catch(() => {}), false);
     } catch { /* the relay or the buyer went away */ }
     local.abort(); // nothing more to send: release the local response if it is still open
     // The buyer has the whole file: let the delivery service count it.
     if (relayed && job.path.startsWith('/files/') && res.status >= 200 && res.status < 300) {
-      await fetch(`${opts.localOrigin}/relay-ack/${job.id}`, { method: 'POST', headers: { 'X-Forwarded-Proto': 'https', ...relayHeaders } }).catch(() => {});
+      await fetch(`${opts.localOrigin}/relay-ack/${job.id}`, { method: 'POST', headers: { 'X-Forwarded-Proto': 'https', ...relayHeaders } }).then((r) => r.body?.cancel()).catch(() => {});
     }
   }
 
@@ -69,7 +71,10 @@ export async function runAgent(opts: {
       // A poll that gets no answer at all (the connection died silently) is abandoned and started again.
       const res = await fetch(`${opts.relayUrl}/agent/poll`, { headers: auth, signal: either(opts.signal, AbortSignal.timeout(opts.pollTimeoutMs ?? 40_000)) });
       if (res.status === 200) serve(await res.json() as AgentJob).catch(() => {}); // one failed job must not stop the agent
-      else if (res.status !== 204) await new Promise((r) => setTimeout(r, 1000)); // refused or relay fault: do not spin
+      else {
+        await res.body?.cancel().catch(() => {}); // never leave an answer unread (see above)
+        if (res.status !== 204) await new Promise((r) => setTimeout(r, 1000)); // refused or relay fault: do not spin
+      }
     } catch {
       if (!stopped()) await new Promise((r) => setTimeout(r, 1000)); // relay unreachable: try again shortly
     }
