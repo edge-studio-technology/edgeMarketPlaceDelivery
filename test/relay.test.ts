@@ -163,10 +163,13 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
   it('TC-FR16-07 Interrupted download resume/retry (relayed): the second half is fetched with a Range request through the relay', async () => {
     const file = join(dir, 'resume.bin'); const bytes = randomBytes(120_000); writeFileSync(file, bytes);
     const s = await setup({ 'L-FILE': file });
+    // Each body is read before the next request: Node's fetch (undici 24.22) hits an internal assertion when the
+    // server closes a connection whose unread body is paused for back-pressure. A real client reads as it goes.
     const first = await fetch(s.via('/files/L-FILE'), as('token-A', { Range: 'bytes=0-59999' }));
+    const firstBytes = new Uint8Array(await first.arrayBuffer());
     const rest = await fetch(s.via('/files/L-FILE'), as('token-A', { Range: 'bytes=60000-' }));
     expect([first.status, rest.status, rest.headers.get('content-range')]).toEqual([206, 206, 'bytes 60000-119999/120000']);
-    expect(sha256(Buffer.concat([new Uint8Array(await first.arrayBuffer()), new Uint8Array(await rest.arrayBuffer())]))).toBe(sha256(bytes));
+    expect(sha256(Buffer.concat([firstBytes, new Uint8Array(await rest.arrayBuffer())]))).toBe(sha256(bytes));
   });
 
   it('TC-FR17-06 Expiry/revocation disconnects (relayed): a relayed stream ends within the re-check interval and new requests are refused at the relay', async () => {
