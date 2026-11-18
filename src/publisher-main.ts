@@ -1,7 +1,13 @@
 // Starts the publisher delivery service on the seller's machine:  npm run build && npm run start:publisher
 // Settings (environment):
 //   MARKETPLACE_URL   the marketplace, https
-//   DELIVERY_CONFIG   path of a JSON file: { "files": { "<listingId>": { "path": "...", "fingerprint": "<sha3-256 hex>" } } }
+//   DELIVERY_CONFIG   path of a JSON file: { "sources": ["<Edge Studio source id>", ...],
+//                     "files": { "<listingId>": { "path": "...", "fingerprint": "<sha3-256 hex>" } } }
+//                     An accepted quest delivery is a file entry named "quest-<submission id>" (#1376).
+//   EDGE_STUDIO_URL, EDGE_STUDIO_DELIVERY_SECRET   Edge Studio's backend and the secret shared with it: this service
+//                     registers its address and sends heartbeats there, and Edge Studio forwards them with the
+//                     marketplace key (#1346, #1348; src/report.ts). Without them the marketplace shows it offline.
+//   PUBLIC_URL        this service's public https origin, if buyers can reach it directly; unset = relay only
 //   PORT              default 8443. The service listens on this machine only (127.0.0.1): a TLS proxy on the same
 //                     machine, or the relay agent, sits in front. It believes "the connection was TLS" only from there.
 //   RELAY_URL, PUBLISHER_ID, RELAY_SECRET   optional: also serve buyers through the relay (seller behind NAT)
@@ -15,11 +21,12 @@ import { readFileSync } from 'node:fs';
 import { runAgent } from './agent.js';
 import { marketplaceClient } from './marketplace.js';
 import { createPublisher, fileProblem, type PublishedFile } from './publisher.js';
+import { startReporting } from './report.js';
 
 const need = (key: string) => process.env[key]?.trim() || (() => { throw new Error(`Configuration: ${key} is required`); })();
 const marketplaceUrl = need('MARKETPLACE_URL');
 if (!marketplaceUrl.startsWith('https://')) throw new Error('Configuration: MARKETPLACE_URL must be https');
-const config = JSON.parse(readFileSync(need('DELIVERY_CONFIG'), 'utf8')) as { files?: Record<string, PublishedFile> };
+const config = JSON.parse(readFileSync(need('DELIVERY_CONFIG'), 'utf8')) as { files?: Record<string, PublishedFile>; sources?: string[] };
 const files = config.files ?? {};
 // A file that is missing or over 100 MB stops the start: better now than when a buyer has paid (TC-FR16-08).
 for (const [listingId, f] of Object.entries(files)) {
@@ -39,4 +46,9 @@ if (process.env.RELAY_URL) {
   if (!process.env.RELAY_URL.startsWith('https://')) throw new Error('Configuration: RELAY_URL must be https');
   void runAgent({ relayUrl: process.env.RELAY_URL.replace(/\/$/, ''), publisherId: need('PUBLISHER_ID'), secret: need('RELAY_SECRET'), localOrigin: `http://127.0.0.1:${port}`, localSecret: relaySecret });
   console.log('Relay agent connected out to the relay');
+}
+
+if (process.env.EDGE_STUDIO_URL) {
+  startReporting({ edgeStudioUrl: process.env.EDGE_STUDIO_URL.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sources: config.sources ?? [], publicUrl: process.env.PUBLIC_URL?.trim() || null });
+  console.log(`Reporting ${(config.sources ?? []).length} source(s) to the marketplace through Edge Studio`);
 }
