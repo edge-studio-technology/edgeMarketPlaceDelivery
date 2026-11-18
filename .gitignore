@@ -3,3 +3,4 @@ dist/
 .env
 .DS_Store
 graphify-out/.rebuild.lock
+test-results.json
