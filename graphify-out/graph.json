@@ -4,15 +4,139 @@
   "graph": {},
   "nodes": [
     {
+      "label": "publisher-main.ts",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_publisher_main",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "publisher-main.ts"
+    },
+    {
+      "label": "need()",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L26",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "src_publisher_main_need",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "need()"
+    },
+    {
+      "label": "marketplaceUrl",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "src_publisher_main_marketplaceurl",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "marketplaceurl"
+    },
+    {
+      "label": "config",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "src_publisher_main_config",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "config"
+    },
+    {
+      "label": "port",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L38",
+      "_origin": "ast",
+      "id": "src_publisher_main_port",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "port"
+    },
+    {
+      "label": "relaySecret",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "src_publisher_main_relaysecret",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "relaysecret"
+    },
+    {
+      "label": "app",
+      "file_type": "code",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L42",
+      "_origin": "ast",
+      "id": "src_publisher_main_app",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "app"
+    },
+    {
+      "label": "report.ts",
+      "file_type": "code",
+      "source_file": "src/report.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_report",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "report.ts"
+    },
+    {
+      "label": "startReporting()",
+      "file_type": "code",
+      "source_file": "src/report.ts",
+      "source_location": "L12",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "src_report_startreporting",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "startreporting()"
+    },
+    {
+      "label": "report.test.ts",
+      "file_type": "code",
+      "source_file": "test/report.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "test_report_test",
+      "community": 0,
+      "community_name": "publisher-main.ts",
+      "norm_label": "report.test.ts"
+    },
+    {
+      "label": "fakeEdgeStudio()",
+      "file_type": "code",
+      "source_file": "test/report.test.ts",
+      "source_location": "L10",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "test_report_test_fakeedgestudio",
+      "community": 8,
+      "community_name": "review.test.ts",
+      "norm_label": "fakeedgestudio()"
+    },
+    {
       "label": "agent.ts",
       "file_type": "code",
       "source_file": "src/agent.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_agent",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "agent.ts"
+      "community": 8,
+      "community_name": "review.test.ts",
+      "norm_label": "agent.ts",
+      "id": "src_agent"
     },
     {
       "label": "AgentJob",
@@ -22,10 +146,10 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "src_agent_agentjob",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "agentjob"
+      "community": 8,
+      "community_name": "review.test.ts",
+      "norm_label": "agentjob",
+      "id": "src_agent_agentjob"
     },
     {
       "label": "PASS_HEADERS",
@@ -33,10 +157,10 @@
       "source_file": "src/agent.ts",
       "source_location": "L10",
       "_origin": "ast",
-      "id": "src_agent_pass_headers",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "pass_headers"
+      "community": 8,
+      "community_name": "review.test.ts",
+      "norm_label": "pass_headers",
+      "id": "src_agent_pass_headers"
     },
     {
       "label": "runAgent()",
@@ -45,10 +169,10 @@
       "source_location": "L14",
       "_callable": true,
       "_origin": "ast",
-      "id": "src_agent_runagent",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "runagent()"
+      "community_name": "review.test.ts",
+      "norm_label": "runagent()",
+      "id": "src_agent_runagent"
     },
     {
       "label": "marketplace.ts",
@@ -56,10 +180,10 @@
       "source_file": "src/marketplace.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_marketplace",
       "community": 6,
       "community_name": "relay-main.ts",
-      "norm_label": "marketplace.ts"
+      "norm_label": "marketplace.ts",
+      "id": "src_marketplace"
     },
     {
       "label": "marketplaceClient()",
@@ -68,10 +192,10 @@
       "source_location": "L6",
       "_callable": true,
       "_origin": "ast",
-      "id": "src_marketplace_marketplaceclient",
       "community": 6,
       "community_name": "relay-main.ts",
-      "norm_label": "marketplaceclient()"
+      "norm_label": "marketplaceclient()",
+      "id": "src_marketplace_marketplaceclient"
     },
     {
       "label": "helpers.ts",
@@ -79,10 +203,10 @@
       "source_file": "test/helpers.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_helpers",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "helpers.ts"
+      "community_name": "review.test.ts",
+      "norm_label": "helpers.ts",
+      "id": "test_helpers"
     },
     {
       "label": "fakeMarketplace()",
@@ -91,10 +215,10 @@
       "source_location": "L8",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_helpers_fakemarketplace",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "fakemarketplace()"
+      "community_name": "review.test.ts",
+      "norm_label": "fakemarketplace()",
+      "id": "test_helpers_fakemarketplace"
     },
     {
       "label": "serve()",
@@ -103,10 +227,10 @@
       "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_helpers_serve",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "serve()"
+      "community_name": "review.test.ts",
+      "norm_label": "serve()",
+      "id": "test_helpers_serve"
     },
     {
       "label": "SseEvent",
@@ -116,10 +240,10 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "test_helpers_sseevent",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "sseevent"
+      "community_name": "review.test.ts",
+      "norm_label": "sseevent",
+      "id": "test_helpers_sseevent"
     },
     {
       "label": "readEvents()",
@@ -128,10 +252,10 @@
       "source_location": "L48",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_helpers_readevents",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "readevents()"
+      "community_name": "review.test.ts",
+      "norm_label": "readevents()",
+      "id": "test_helpers_readevents"
     },
     {
       "label": "until()",
@@ -140,10 +264,10 @@
       "source_location": "L71",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_helpers_until",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "until()"
+      "community_name": "review.test.ts",
+      "norm_label": "until()",
+      "id": "test_helpers_until"
     },
     {
       "label": "responses",
@@ -151,10 +275,10 @@
       "source_file": "test/helpers.ts",
       "source_location": "L76",
       "_origin": "ast",
-      "id": "test_helpers_responses",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "responses"
+      "community_name": "review.test.ts",
+      "norm_label": "responses",
+      "id": "test_helpers_responses"
     },
     {
       "label": "fetch()",
@@ -163,21 +287,10 @@
       "source_location": "L77",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_helpers_fetch",
-      "community": 12,
-      "community_name": "review.test.ts",
-      "norm_label": "fetch()"
-    },
-    {
-      "label": "node:http",
-      "file_type": "code",
-      "source_file": "node:http",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "node_http",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "node:http"
+      "community_name": "review.test.ts",
+      "norm_label": "fetch()",
+      "id": "test_helpers_fetch"
     },
     {
       "label": "publisher.test.ts",
@@ -185,10 +298,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_publisher_test",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "publisher.test.ts"
+      "norm_label": "publisher.test.ts",
+      "id": "test_publisher_test"
     },
     {
       "label": "dir",
@@ -196,10 +309,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L14",
       "_origin": "ast",
-      "id": "test_publisher_test_dir",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "dir"
+      "norm_label": "dir",
+      "id": "test_publisher_test_dir"
     },
     {
       "label": "servers",
@@ -207,10 +320,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L16",
       "_origin": "ast",
-      "id": "test_publisher_test_servers",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "servers"
+      "norm_label": "servers",
+      "id": "test_publisher_test_servers"
     },
     {
       "label": "FILE",
@@ -218,10 +331,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L20",
       "_origin": "ast",
-      "id": "test_publisher_test_file",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "file"
+      "norm_label": "file",
+      "id": "test_publisher_test_file"
     },
     {
       "label": "BYTES",
@@ -229,10 +342,10 @@
       "source_file": "test/publisher.test.ts",
       "source_location": "L21",
       "_origin": "ast",
-      "id": "test_publisher_test_bytes",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "bytes"
+      "norm_label": "bytes",
+      "id": "test_publisher_test_bytes"
     },
     {
       "label": "sha256()",
@@ -241,10 +354,10 @@
       "source_location": "L23",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_sha256",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "sha256()"
+      "norm_label": "sha256()",
+      "id": "test_publisher_test_sha256"
     },
     {
       "label": "publisher()",
@@ -253,10 +366,10 @@
       "source_location": "L24",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_publisher",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "publisher()"
+      "community_name": "review.test.ts",
+      "norm_label": "publisher()",
+      "id": "test_publisher_test_publisher"
     },
     {
       "label": "as()",
@@ -265,10 +378,10 @@
       "source_location": "L37",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_as",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "as()"
+      "norm_label": "as()",
+      "id": "test_publisher_test_as"
     },
     {
       "label": "batch()",
@@ -277,10 +390,10 @@
       "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_publisher_test_batch",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
-      "norm_label": "batch()"
+      "norm_label": "batch()",
+      "id": "test_publisher_test_batch"
     },
     {
       "label": "relay.test.ts",
@@ -288,10 +401,10 @@
       "source_file": "test/relay.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_relay_test",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "relay.test.ts"
+      "community_name": "review.test.ts",
+      "norm_label": "relay.test.ts",
+      "id": "test_relay_test"
     },
     {
       "label": "dir",
@@ -299,10 +412,10 @@
       "source_file": "test/relay.test.ts",
       "source_location": "L16",
       "_origin": "ast",
-      "id": "test_relay_test_dir",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "dir"
+      "community_name": "review.test.ts",
+      "norm_label": "dir",
+      "id": "test_relay_test_dir"
     },
     {
       "label": "cleanup",
@@ -310,10 +423,10 @@
       "source_file": "test/relay.test.ts",
       "source_location": "L18",
       "_origin": "ast",
-      "id": "test_relay_test_cleanup",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "cleanup"
+      "community_name": "review.test.ts",
+      "norm_label": "cleanup",
+      "id": "test_relay_test_cleanup"
     },
     {
       "label": "sha256()",
@@ -322,10 +435,10 @@
       "source_location": "L20",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_relay_test_sha256",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "sha256()"
+      "community_name": "review.test.ts",
+      "norm_label": "sha256()",
+      "id": "test_relay_test_sha256"
     },
     {
       "label": "as()",
@@ -334,10 +447,10 @@
       "source_location": "L21",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_relay_test_as",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "as()"
+      "community_name": "review.test.ts",
+      "norm_label": "as()",
+      "id": "test_relay_test_as"
     },
     {
       "label": "batch()",
@@ -346,10 +459,10 @@
       "source_location": "L22",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_relay_test_batch",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "batch()"
+      "community_name": "review.test.ts",
+      "norm_label": "batch()",
+      "id": "test_relay_test_batch"
     },
     {
       "label": "setup()",
@@ -358,10 +471,10 @@
       "source_location": "L26",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_relay_test_setup",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "setup()"
+      "community_name": "review.test.ts",
+      "norm_label": "setup()",
+      "id": "test_relay_test_setup"
     },
     {
       "label": "review.test.ts",
@@ -369,10 +482,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "test_review_test",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "review.test.ts"
+      "norm_label": "review.test.ts",
+      "id": "test_review_test"
     },
     {
       "label": "dir",
@@ -380,10 +493,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L15",
       "_origin": "ast",
-      "id": "test_review_test_dir",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "dir"
+      "norm_label": "dir",
+      "id": "test_review_test_dir"
     },
     {
       "label": "cleanup",
@@ -391,10 +504,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L17",
       "_origin": "ast",
-      "id": "test_review_test_cleanup",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "cleanup"
+      "norm_label": "cleanup",
+      "id": "test_review_test_cleanup"
     },
     {
       "label": "as()",
@@ -403,10 +516,10 @@
       "source_location": "L19",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_as",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "as()"
+      "norm_label": "as()",
+      "id": "test_review_test_as"
     },
     {
       "label": "batch()",
@@ -415,10 +528,10 @@
       "source_location": "L20",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_batch",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "batch()"
+      "norm_label": "batch()",
+      "id": "test_review_test_batch"
     },
     {
       "label": "FILE",
@@ -426,10 +539,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L21",
       "_origin": "ast",
-      "id": "test_review_test_file",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "file"
+      "norm_label": "file",
+      "id": "test_review_test_file"
     },
     {
       "label": "BYTES",
@@ -437,10 +550,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L21",
       "_origin": "ast",
-      "id": "test_review_test_bytes",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "bytes"
+      "norm_label": "bytes",
+      "id": "test_review_test_bytes"
     },
     {
       "label": "SECRET",
@@ -448,10 +561,10 @@
       "source_file": "test/review.test.ts",
       "source_location": "L22",
       "_origin": "ast",
-      "id": "test_review_test_secret",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "secret"
+      "norm_label": "secret",
+      "id": "test_review_test_secret"
     },
     {
       "label": "quiet()",
@@ -460,10 +573,10 @@
       "source_location": "L24",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_quiet",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "quiet()"
+      "norm_label": "quiet()",
+      "id": "test_review_test_quiet"
     },
     {
       "label": "seller()",
@@ -472,10 +585,10 @@
       "source_location": "L26",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_seller",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "seller()"
+      "community_name": "review.test.ts",
+      "norm_label": "seller()",
+      "id": "test_review_test_seller"
     },
     {
       "label": "relayFor()",
@@ -484,10 +597,10 @@
       "source_location": "L34",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_relayfor",
       "community": 8,
-      "community_name": "publisher.test.ts",
-      "norm_label": "relayfor()"
+      "community_name": "review.test.ts",
+      "norm_label": "relayfor()",
+      "id": "test_review_test_relayfor"
     },
     {
       "label": "rogue()",
@@ -496,21 +609,10 @@
       "source_location": "L318",
       "_callable": true,
       "_origin": "ast",
-      "id": "test_review_test_rogue",
-      "community": 12,
+      "community": 8,
       "community_name": "review.test.ts",
-      "norm_label": "rogue()"
-    },
-    {
-      "label": "node:net",
-      "file_type": "code",
-      "source_file": "node:net",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "node_net",
-      "community": 12,
-      "community_name": "review.test.ts",
-      "norm_label": "node:net"
+      "norm_label": "rogue()",
+      "id": "test_review_test_rogue"
     },
     {
       "label": "package.json",
@@ -838,7 +940,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "guard.ts",
       "id": "src_guard"
     },
@@ -851,7 +953,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "marketplace",
       "id": "src_guard_marketplace"
     },
@@ -863,7 +965,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": ".check()",
       "id": "src_guard_marketplace_check"
     },
@@ -875,7 +977,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": ".confirm()",
       "id": "src_guard_marketplace_confirm"
     },
@@ -887,7 +989,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": ".reporterror()",
       "id": "src_guard_marketplace_reporterror"
     },
@@ -899,7 +1001,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "credentialof()",
       "id": "src_guard_credentialof"
     },
@@ -910,8 +1012,8 @@
       "source_location": "L28",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "recheckinterval()",
       "id": "src_guard_recheckinterval"
     },
@@ -924,7 +1026,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "guardedrequest",
       "id": "src_guard_guardedrequest"
     },
@@ -936,87 +1038,9 @@
       "_callable": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "deliveryguard()",
       "id": "src_guard_deliveryguard"
-    },
-    {
-      "label": "publisher-main.ts",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "publisher-main.ts",
-      "id": "src_publisher_main"
-    },
-    {
-      "label": "need()",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L19",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "need()",
-      "id": "src_publisher_main_need"
-    },
-    {
-      "label": "marketplaceUrl",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L20",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "marketplaceurl",
-      "id": "src_publisher_main_marketplaceurl"
-    },
-    {
-      "label": "config",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L22",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "config",
-      "id": "src_publisher_main_config"
-    },
-    {
-      "label": "port",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L31",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "port",
-      "id": "src_publisher_main_port"
-    },
-    {
-      "label": "relaySecret",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L34",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "relaysecret",
-      "id": "src_publisher_main_relaysecret"
-    },
-    {
-      "label": "app",
-      "file_type": "code",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L35",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "publisher-main.ts",
-      "norm_label": "app",
-      "id": "src_publisher_main_app"
     },
     {
       "label": "publisher.ts",
@@ -1024,8 +1048,8 @@
       "source_file": "src/publisher.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "publisher.ts",
       "id": "src_publisher"
     },
@@ -1035,8 +1059,8 @@
       "source_file": "src/publisher.ts",
       "source_location": "L20",
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "max_file_bytes",
       "id": "src_publisher_max_file_bytes"
     },
@@ -1061,8 +1085,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "publisherdeps",
       "id": "src_publisher_publisherdeps"
     },
@@ -1085,8 +1109,8 @@
       "source_location": "L47",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "createpublisher()",
       "id": "src_publisher_createpublisher"
     },
@@ -1164,7 +1188,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "relay.ts",
       "id": "src_relay"
     },
@@ -1177,7 +1201,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "relaydeps",
       "id": "src_relay_relaydeps"
     },
@@ -1190,7 +1214,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "job",
       "id": "src_relay_job"
     },
@@ -1201,7 +1225,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "community": 1,
-      "community_name": "publisher.ts",
+      "community_name": "relay.ts",
       "norm_label": "pass_headers",
       "id": "src_relay_pass_headers"
     },
@@ -1212,8 +1236,8 @@
       "source_location": "L41",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 8,
+      "community_name": "review.test.ts",
       "norm_label": "createrelay()",
       "id": "src_relay_createrelay"
     },
@@ -1223,7 +1247,7 @@
       "source_file": "src/stream.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
       "norm_label": "stream.ts",
       "id": "src_stream"
@@ -1237,7 +1261,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "publisher.test.ts",
+      "community_name": "review.test.ts",
       "norm_label": "batch",
       "id": "src_stream_batch"
     },
@@ -1249,7 +1273,7 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
       "norm_label": "manifest",
       "id": "src_stream_manifest"
@@ -1261,8 +1285,8 @@
       "source_location": "L29",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "batchbytes()",
       "id": "src_stream_batchbytes"
     },
@@ -1273,7 +1297,7 @@
       "source_location": "L30",
       "_callable": true,
       "_origin": "ast",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
       "norm_label": "fingerprintof()",
       "id": "src_stream_fingerprintof"
@@ -1285,8 +1309,8 @@
       "source_location": "L32",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "manifestof()",
       "id": "src_stream_manifestof"
     },
@@ -1297,7 +1321,7 @@
       "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "community": 8,
+      "community": 9,
       "community_name": "publisher.test.ts",
       "norm_label": "verifybatch()",
       "id": "src_stream_verifybatch"
@@ -1310,8 +1334,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": "streamsource",
       "id": "src_stream_streamsource"
     },
@@ -1322,8 +1346,8 @@
       "source_location": "L46",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": ".oldest()",
       "id": "src_stream_streamsource_oldest"
     },
@@ -1334,8 +1358,8 @@
       "source_location": "L47",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": ".subscribe()",
       "id": "src_stream_streamsource_subscribe"
     },
@@ -1346,8 +1370,8 @@
       "source_location": "L48",
       "_callable": true,
       "_origin": "ast",
-      "community": 1,
-      "community_name": "publisher.ts",
+      "community": 9,
+      "community_name": "publisher.test.ts",
       "norm_label": ".subscribers()",
       "id": "src_stream_streamsource_subscribers"
     },
@@ -1359,7 +1383,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "publisher.test.ts",
+      "community_name": "review.test.ts",
       "norm_label": "memorysource()",
       "id": "src_stream_memorysource"
     },
@@ -1697,35 +1721,26 @@
   ],
   "links": [
     {
-      "relation": "contains",
+      "relation": "imports_from",
+      "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/agent.ts",
-      "source_location": "L9",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_agent",
-      "target": "src_agent_agentjob",
+      "source": "src_publisher_main",
+      "target": "src_agent",
       "confidence_score": 1.0
     },
     {
-      "relation": "contains",
+      "relation": "imports",
+      "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/agent.ts",
-      "source_location": "L10",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_agent",
-      "target": "src_agent_pass_headers",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/agent.ts",
-      "source_location": "L14",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_agent",
+      "source": "src_publisher_main",
       "target": "src_agent_runagent",
       "confidence_score": 1.0
     },
@@ -1734,12 +1749,289 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/publisher-main.ts",
-      "source_location": "L15",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_marketplace",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_marketplace_marketplaceclient",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_createpublisher",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_fileproblem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_marketplaceurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_need",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_port",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_main_relaysecret",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_publisher_publishedfile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_report",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/publisher-main.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_publisher_main",
+      "target": "src_report_startreporting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/report.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_report",
+      "target": "src_report_startreporting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "src_report",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "src_report_startreporting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "test_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "test_helpers_serve",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "test_helpers_until",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "test/report.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test",
+      "target": "test_report_test_fakeedgestudio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/report.test.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "test_report_test_fakeedgestudio",
+      "target": "test_helpers_serve"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/agent.ts",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_agent"
+      "source": "src_agent",
+      "target": "src_agent_agentjob"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/agent.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_agent",
+      "target": "src_agent_pass_headers"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/agent.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_agent",
+      "target": "src_agent_runagent"
     },
     {
       "relation": "imports_from",
@@ -1749,9 +2041,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_agent",
-      "confidence_score": 1.0
+      "target": "src_agent"
     },
     {
       "relation": "imports_from",
@@ -1761,21 +2053,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "test_review_test",
-      "target": "src_agent",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L15",
-      "weight": 1.0,
-      "_origin": "ast",
       "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_agent_runagent"
+      "source": "test_review_test",
+      "target": "src_agent"
     },
     {
       "relation": "imports",
@@ -1785,9 +2065,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_agent_runagent",
-      "confidence_score": 1.0
+      "target": "src_agent_runagent"
     },
     {
       "relation": "calls",
@@ -1797,9 +2077,9 @@
       "source_location": "L35",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test_setup",
-      "target": "src_agent_runagent",
-      "confidence_score": 1.0
+      "target": "src_agent_runagent"
     },
     {
       "relation": "imports",
@@ -1809,9 +2089,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_agent_runagent",
-      "confidence_score": 1.0
+      "target": "src_agent_runagent"
     },
     {
       "relation": "calls",
@@ -1821,9 +2101,9 @@
       "source_location": "L40",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test_relayfor",
-      "target": "src_agent_runagent",
-      "confidence_score": 1.0
+      "target": "src_agent_runagent"
     },
     {
       "relation": "imports_from",
@@ -1833,9 +2113,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_marketplace",
-      "target": "src_guard",
-      "confidence_score": 1.0
+      "target": "src_guard"
     },
     {
       "relation": "imports",
@@ -1845,9 +2125,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_marketplace",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
+      "target": "src_guard_marketplace"
     },
     {
       "relation": "contains",
@@ -1856,21 +2136,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "src_marketplace",
-      "target": "src_marketplace_marketplaceclient",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L16",
-      "weight": 1.0,
-      "_origin": "ast",
       "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_marketplace"
+      "source": "src_marketplace",
+      "target": "src_marketplace_marketplaceclient"
     },
     {
       "relation": "imports_from",
@@ -1895,18 +2163,6 @@
       "confidence_score": 1.0,
       "source": "test_marketplace_test",
       "target": "src_marketplace"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L16",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_marketplace_marketplaceclient"
     },
     {
       "relation": "imports",
@@ -1945,15 +2201,6 @@
       "target": "src_marketplace_marketplaceclient"
     },
     {
-      "relation": "dynamic_import",
-      "confidence": "EXTRACTED",
-      "source_file": "test/helpers.ts",
-      "_origin": "ast",
-      "source": "test_helpers",
-      "target": "node_http",
-      "confidence_score": 1.0
-    },
-    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -1961,9 +2208,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "src_guard",
-      "confidence_score": 1.0
+      "target": "src_guard"
     },
     {
       "relation": "imports",
@@ -1973,9 +2220,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "src_guard_marketplace",
-      "confidence_score": 1.0
+      "target": "src_guard_marketplace"
     },
     {
       "relation": "contains",
@@ -1984,9 +2231,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "contains",
@@ -1995,9 +2242,9 @@
       "source_location": "L77",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_fetch",
-      "confidence_score": 1.0
+      "target": "test_helpers_fetch"
     },
     {
       "relation": "contains",
@@ -2006,9 +2253,9 @@
       "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_readevents",
-      "confidence_score": 1.0
+      "target": "test_helpers_readevents"
     },
     {
       "relation": "contains",
@@ -2017,9 +2264,9 @@
       "source_location": "L76",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_responses",
-      "confidence_score": 1.0
+      "target": "test_helpers_responses"
     },
     {
       "relation": "contains",
@@ -2028,9 +2275,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "contains",
@@ -2039,9 +2286,9 @@
       "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_sseevent",
-      "confidence_score": 1.0
+      "target": "test_helpers_sseevent"
     },
     {
       "relation": "contains",
@@ -2050,9 +2297,9 @@
       "source_location": "L71",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "imports_from",
@@ -2062,9 +2309,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers",
-      "confidence_score": 1.0
+      "target": "test_helpers"
     },
     {
       "relation": "imports_from",
@@ -2074,9 +2321,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers",
-      "confidence_score": 1.0
+      "target": "test_helpers"
     },
     {
       "relation": "imports_from",
@@ -2086,9 +2333,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers",
-      "confidence_score": 1.0
+      "target": "test_helpers"
     },
     {
       "relation": "imports",
@@ -2098,9 +2345,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "calls",
@@ -2110,9 +2357,9 @@
       "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test_publisher",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "imports",
@@ -2122,9 +2369,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "calls",
@@ -2134,9 +2381,9 @@
       "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test_setup",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "imports",
@@ -2146,9 +2393,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers_fakemarketplace",
-      "confidence_score": 1.0
+      "target": "test_helpers_fakemarketplace"
     },
     {
       "relation": "imports",
@@ -2158,9 +2405,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2170,9 +2417,9 @@
       "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test_publisher",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "imports",
@@ -2182,9 +2429,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2194,9 +2441,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test_setup",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "imports",
@@ -2206,9 +2453,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2218,9 +2465,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test_relayfor",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2230,9 +2477,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test_seller",
-      "target": "test_helpers_serve",
-      "confidence_score": 1.0
+      "target": "test_helpers_serve"
     },
     {
       "relation": "calls",
@@ -2242,9 +2489,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_helpers_readevents",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "imports",
@@ -2254,9 +2501,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_readevents",
-      "confidence_score": 1.0
+      "target": "test_helpers_readevents"
     },
     {
       "relation": "imports",
@@ -2266,9 +2513,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers_readevents",
-      "confidence_score": 1.0
+      "target": "test_helpers_readevents"
     },
     {
       "relation": "imports",
@@ -2278,9 +2525,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers_readevents",
-      "confidence_score": 1.0
+      "target": "test_helpers_readevents"
     },
     {
       "relation": "imports",
@@ -2290,9 +2537,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "imports",
@@ -2302,9 +2549,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "calls",
@@ -2314,9 +2561,9 @@
       "source_location": "L40",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test_setup",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "imports",
@@ -2326,9 +2573,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "calls",
@@ -2338,9 +2585,9 @@
       "source_location": "L42",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test_relayfor",
-      "target": "test_helpers_until",
-      "confidence_score": 1.0
+      "target": "test_helpers_until"
     },
     {
       "relation": "imports",
@@ -2350,9 +2597,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_helpers_fetch",
-      "confidence_score": 1.0
+      "target": "test_helpers_fetch"
     },
     {
       "relation": "imports",
@@ -2362,9 +2609,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_helpers_fetch",
-      "confidence_score": 1.0
+      "target": "test_helpers_fetch"
     },
     {
       "relation": "imports",
@@ -2374,9 +2621,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_helpers_fetch",
-      "confidence_score": 1.0
+      "target": "test_helpers_fetch"
     },
     {
       "relation": "calls",
@@ -2398,9 +2645,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher",
-      "confidence_score": 1.0
+      "target": "src_publisher"
     },
     {
       "relation": "imports",
@@ -2410,9 +2657,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_createpublisher",
-      "confidence_score": 1.0
+      "target": "src_publisher_createpublisher"
     },
     {
       "relation": "imports",
@@ -2422,9 +2669,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_fileproblem",
-      "confidence_score": 1.0
+      "target": "src_publisher_fileproblem"
     },
     {
       "relation": "imports",
@@ -2434,9 +2681,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_publisher_max_file_bytes",
-      "confidence_score": 1.0
+      "target": "src_publisher_max_file_bytes"
     },
     {
       "relation": "imports_from",
@@ -2446,9 +2693,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_stream",
-      "confidence_score": 1.0
+      "target": "src_stream"
     },
     {
       "relation": "imports",
@@ -2458,9 +2705,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_stream_batch",
-      "confidence_score": 1.0
+      "target": "src_stream_batch"
     },
     {
       "relation": "imports",
@@ -2470,9 +2717,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_stream_fingerprintof",
-      "confidence_score": 1.0
+      "target": "src_stream_fingerprintof"
     },
     {
       "relation": "imports",
@@ -2482,9 +2729,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_stream_memorysource",
-      "confidence_score": 1.0
+      "target": "src_stream_memorysource"
     },
     {
       "relation": "imports",
@@ -2494,9 +2741,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "src_stream_verifybatch",
-      "confidence_score": 1.0
+      "target": "src_stream_verifybatch"
     },
     {
       "relation": "contains",
@@ -2505,9 +2752,9 @@
       "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_as",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_as"
     },
     {
       "relation": "contains",
@@ -2516,9 +2763,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_batch",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_batch"
     },
     {
       "relation": "contains",
@@ -2527,9 +2774,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_bytes",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_bytes"
     },
     {
       "relation": "contains",
@@ -2538,9 +2785,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_dir",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_dir"
     },
     {
       "relation": "contains",
@@ -2549,9 +2796,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_file",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_file"
     },
     {
       "relation": "contains",
@@ -2560,9 +2807,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_publisher",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_publisher"
     },
     {
       "relation": "contains",
@@ -2571,9 +2818,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_servers",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_servers"
     },
     {
       "relation": "contains",
@@ -2582,9 +2829,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_publisher_test",
-      "target": "test_publisher_test_sha256",
-      "confidence_score": 1.0
+      "target": "test_publisher_test_sha256"
     },
     {
       "relation": "calls",
@@ -2618,9 +2865,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_publisher",
-      "confidence_score": 1.0
+      "target": "src_publisher"
     },
     {
       "relation": "imports",
@@ -2630,9 +2877,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_publisher_createpublisher",
-      "confidence_score": 1.0
+      "target": "src_publisher_createpublisher"
     },
     {
       "relation": "imports_from",
@@ -2642,9 +2889,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_relay",
-      "confidence_score": 1.0
+      "target": "src_relay"
     },
     {
       "relation": "imports",
@@ -2654,9 +2901,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_relay_createrelay",
-      "confidence_score": 1.0
+      "target": "src_relay_createrelay"
     },
     {
       "relation": "imports_from",
@@ -2666,9 +2913,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_stream",
-      "confidence_score": 1.0
+      "target": "src_stream"
     },
     {
       "relation": "imports",
@@ -2678,9 +2925,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_stream_batch",
-      "confidence_score": 1.0
+      "target": "src_stream_batch"
     },
     {
       "relation": "imports",
@@ -2690,9 +2937,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "src_stream_memorysource",
-      "confidence_score": 1.0
+      "target": "src_stream_memorysource"
     },
     {
       "relation": "contains",
@@ -2701,9 +2948,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_as",
-      "confidence_score": 1.0
+      "target": "test_relay_test_as"
     },
     {
       "relation": "contains",
@@ -2712,9 +2959,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_batch",
-      "confidence_score": 1.0
+      "target": "test_relay_test_batch"
     },
     {
       "relation": "contains",
@@ -2723,9 +2970,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_cleanup",
-      "confidence_score": 1.0
+      "target": "test_relay_test_cleanup"
     },
     {
       "relation": "contains",
@@ -2734,9 +2981,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_dir",
-      "confidence_score": 1.0
+      "target": "test_relay_test_dir"
     },
     {
       "relation": "contains",
@@ -2745,9 +2992,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_setup",
-      "confidence_score": 1.0
+      "target": "test_relay_test_setup"
     },
     {
       "relation": "contains",
@@ -2756,9 +3003,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_relay_test",
-      "target": "test_relay_test_sha256",
-      "confidence_score": 1.0
+      "target": "test_relay_test_sha256"
     },
     {
       "relation": "calls",
@@ -2797,15 +3044,6 @@
       "target": "src_stream_memorysource"
     },
     {
-      "relation": "dynamic_import",
-      "confidence": "EXTRACTED",
-      "source_file": "test/review.test.ts",
-      "_origin": "ast",
-      "source": "test_review_test",
-      "target": "node_net",
-      "confidence_score": 1.0
-    },
-    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -2813,9 +3051,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_guard",
-      "confidence_score": 1.0
+      "target": "src_guard"
     },
     {
       "relation": "imports",
@@ -2825,9 +3063,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_guard_recheckinterval",
-      "confidence_score": 1.0
+      "target": "src_guard_recheckinterval"
     },
     {
       "relation": "imports_from",
@@ -2837,9 +3075,9 @@
       "context": "import",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_publisher",
-      "confidence_score": 1.0
+      "target": "src_publisher"
     },
     {
       "relation": "imports",
@@ -2849,9 +3087,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_publisher_createpublisher",
-      "confidence_score": 1.0
+      "target": "src_publisher_createpublisher"
     },
     {
       "relation": "imports_from",
@@ -2861,9 +3099,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_relay",
-      "confidence_score": 1.0
+      "target": "src_relay"
     },
     {
       "relation": "imports",
@@ -2873,9 +3111,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_relay_createrelay",
-      "confidence_score": 1.0
+      "target": "src_relay_createrelay"
     },
     {
       "relation": "imports_from",
@@ -2885,9 +3123,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_stream",
-      "confidence_score": 1.0
+      "target": "src_stream"
     },
     {
       "relation": "imports",
@@ -2897,9 +3135,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_stream_batch",
-      "confidence_score": 1.0
+      "target": "src_stream_batch"
     },
     {
       "relation": "imports",
@@ -2909,9 +3147,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "src_stream_memorysource",
-      "confidence_score": 1.0
+      "target": "src_stream_memorysource"
     },
     {
       "relation": "contains",
@@ -2920,9 +3158,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_as",
-      "confidence_score": 1.0
+      "target": "test_review_test_as"
     },
     {
       "relation": "contains",
@@ -2931,9 +3169,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_batch",
-      "confidence_score": 1.0
+      "target": "test_review_test_batch"
     },
     {
       "relation": "contains",
@@ -2942,9 +3180,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_bytes",
-      "confidence_score": 1.0
+      "target": "test_review_test_bytes"
     },
     {
       "relation": "contains",
@@ -2953,9 +3191,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_cleanup",
-      "confidence_score": 1.0
+      "target": "test_review_test_cleanup"
     },
     {
       "relation": "contains",
@@ -2964,9 +3202,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_dir",
-      "confidence_score": 1.0
+      "target": "test_review_test_dir"
     },
     {
       "relation": "contains",
@@ -2975,9 +3213,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_file",
-      "confidence_score": 1.0
+      "target": "test_review_test_file"
     },
     {
       "relation": "contains",
@@ -2986,9 +3224,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_quiet",
-      "confidence_score": 1.0
+      "target": "test_review_test_quiet"
     },
     {
       "relation": "contains",
@@ -2997,9 +3235,9 @@
       "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_relayfor",
-      "confidence_score": 1.0
+      "target": "test_review_test_relayfor"
     },
     {
       "relation": "contains",
@@ -3008,9 +3246,9 @@
       "source_location": "L318",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_rogue",
-      "confidence_score": 1.0
+      "target": "test_review_test_rogue"
     },
     {
       "relation": "contains",
@@ -3019,9 +3257,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_secret",
-      "confidence_score": 1.0
+      "target": "test_review_test_secret"
     },
     {
       "relation": "contains",
@@ -3030,9 +3268,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "test_review_test",
-      "target": "test_review_test_seller",
-      "confidence_score": 1.0
+      "target": "test_review_test_seller"
     },
     {
       "relation": "calls",
@@ -3677,120 +3915,6 @@
       "_origin": "ast",
       "source": "src_publisher_createpublisher",
       "target": "src_guard_deliveryguard"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_createpublisher"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_fileproblem"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L35",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_app"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L22",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_config"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L20",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_marketplaceurl"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L19",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_need"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L31",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_port"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L34",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_main_relaysecret"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/publisher-main.ts",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_publisher_main",
-      "target": "src_publisher_publishedfile"
     },
     {
       "relation": "contains",
@@ -4482,5 +4606,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e3037de18d30a7db179d0c706ee34b5fd6d4e935"
+  "built_at_commit": "65f7706f6f47d111b47c720cbcb0be0aca3352c0"
 }

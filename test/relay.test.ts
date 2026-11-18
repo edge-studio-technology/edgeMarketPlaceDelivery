@@ -7,7 +7,7 @@ import { runAgent } from '../src/agent.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
 
 // The relay path for sellers behind NAT (Decision D-01, X-01 #1350): the seller's machine connects OUT to the
 // relay; buyers connect to the relay; data passes through the relay's memory only. Local runs over real
@@ -16,7 +16,7 @@ import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
 const dir = mkdtempSync(join(tmpdir(), 'relay-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const cleanup: (() => unknown)[] = [];
-afterEach(async () => { for (const c of cleanup.splice(0).reverse()) await c(); });
+afterEach(async () => { await cancelUnread(); for (const c of cleanup.splice(0).reverse()) await c(); });
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const as = (token: string, extra: Record<string, string> = {}) => ({ headers: { Authorization: `Bearer ${token}`, ...extra } });
 const batch = (n: number): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ n }] });

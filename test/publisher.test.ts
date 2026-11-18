@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createPublisher, fileProblem, MAX_FILE_BYTES } from '../src/publisher.js';
 import { fingerprintOf, memorySource, verifyBatch, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
 
 // The publisher's delivery service against a stand-in marketplace, over real local HTTP connections.
 // Contract cases of FR-16 (#1346), FR-17 (#1347) and FR-13 (#1340). Local runs; the Staging run with a real
@@ -14,7 +14,7 @@ import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
 const dir = mkdtempSync(join(tmpdir(), 'delivery-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const servers: { close(): Promise<void> }[] = [];
-afterEach(async () => { await Promise.all(servers.splice(0).map((s) => s.close())); });
+afterEach(async () => { await cancelUnread(); await Promise.all(servers.splice(0).map((s) => s.close())); });
 
 // A publisher with one file (L-FILE) and one stream (L-STREAM).
 const FILE = join(dir, 'file-orig.bin');

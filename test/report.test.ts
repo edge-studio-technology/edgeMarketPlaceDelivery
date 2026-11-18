@@ -27,13 +27,15 @@ describe('Reporting to the marketplace through Edge Studio (#1346, #1348)', () =
     startReporting({ edgeStudioUrl: es.origin, secret: 'local-secret', sources: ['SRC-1', 'SRC/2'], publicUrl: 'https://pa.example.org', intervalMs: 20, lastDataAt: (id) => (id === 'SRC-1' ? last : null), signal: stop.signal });
     await until(() => es.calls.filter((c) => c.path.endsWith('/heartbeat')).length >= 4);
     stop.abort();
-    expect(es.calls.slice(0, 2)).toEqual([
-      { method: 'PUT', path: '/api/marketplace/delivery/sources/SRC-1/address', auth: 'Bearer local-secret', body: { address: 'https://pa.example.org' } },
+    // Each source: its address once (before its first heartbeat), never again.
+    expect(es.calls.filter((c) => c.method === 'PUT').sort((a, b) => (a.path < b.path ? -1 : 1))).toEqual([
       { method: 'PUT', path: '/api/marketplace/delivery/sources/SRC%2F2/address', auth: 'Bearer local-secret', body: { address: 'https://pa.example.org' } },
+      { method: 'PUT', path: '/api/marketplace/delivery/sources/SRC-1/address', auth: 'Bearer local-secret', body: { address: 'https://pa.example.org' } },
     ]);
-    const beats = es.calls.filter((c) => c.path.endsWith('/heartbeat'));
-    expect(beats[0]).toEqual({ method: 'POST', path: '/api/marketplace/delivery/sources/SRC-1/heartbeat', auth: 'Bearer local-secret', body: { lastDataAt: last.toISOString() } });
-    expect(beats[1]).toMatchObject({ path: '/api/marketplace/delivery/sources/SRC%2F2/heartbeat', body: {} });
+    for (const id of ['SRC-1', 'SRC%2F2']) expect(es.calls.findIndex((c) => c.path.includes(`/${id}/address`))).toBeLessThan(es.calls.findIndex((c) => c.path.includes(`/${id}/heartbeat`)));
+    const beat = (id: string) => es.calls.find((c) => c.path === `/api/marketplace/delivery/sources/${id}/heartbeat`);
+    expect(beat('SRC-1')).toEqual({ method: 'POST', path: '/api/marketplace/delivery/sources/SRC-1/heartbeat', auth: 'Bearer local-secret', body: { lastDataAt: last.toISOString() } });
+    expect(beat('SRC%2F2')).toMatchObject({ body: {} });
     await es.close();
   });
 
@@ -41,9 +43,13 @@ describe('Reporting to the marketplace through Edge Studio (#1346, #1348)', () =
     const es = await fakeEdgeStudio(3);
     const stop = new AbortController();
     startReporting({ edgeStudioUrl: es.origin, secret: 's', sources: ['SRC-1'], publicUrl: null, intervalMs: 20, signal: stop.signal });
-    await until(() => es.calls.filter((c) => c.path.endsWith('/address') && c.body && (c.body as { address: unknown }).address === null).length >= 2);
+    // The first 3 calls fail (address, heartbeat, address again); the next address is accepted and never sent again.
+    await until(() => es.calls.filter((c) => c.path.endsWith('/heartbeat')).length >= 4);
     stop.abort();
+    const puts = es.calls.map((c, i) => [c.method, i] as const).filter(([m]) => m === 'PUT').map(([, i]) => i);
     expect(es.calls[0]).toMatchObject({ method: 'PUT', body: { address: null } });
+    // Calls 0 and 2 (both failed), then call 4 accepted; with at least four beats sent, no further PUT followed.
+    expect(puts).toEqual([0, 2, 4]);
     await es.close();
   });
 
@@ -53,5 +59,37 @@ describe('Reporting to the marketplace through Edge Studio (#1346, #1348)', () =
     for (const publicUrl of ['http://pa.example.org', 'https://pa.example.org/x', 'https://u:p@pa.example.org']) {
       expect(() => startReporting({ ...base, edgeStudioUrl: 'http://127.0.0.1:3001', publicUrl }), publicUrl).toThrow(/PUBLIC_URL/);
     }
+  });
+
+  // Review 2026-11-18: one slow source must not delay the others' heartbeats past the 90 s offline limit.
+  it('own (review) heartbeats for all sources go out together, at a fixed rate, even when one source hangs', async () => {
+    const calls: string[] = [];
+    const app = express().use(express.json());
+    app.use((req, res) => { calls.push(req.path); if (req.path.includes('/SLOW/')) return; res.json({ ok: true }); }); // SLOW never answers
+    const es = await serve(app);
+    const stop = new AbortController();
+    startReporting({ edgeStudioUrl: es.origin, secret: 's', sources: ['SLOW', 'A', 'B'], publicUrl: null, intervalMs: 40, callTimeoutMs: 400, signal: stop.signal });
+    await until(() => calls.filter((p) => p.endsWith('/A/heartbeat')).length >= 3, 2_000);
+    stop.abort();
+    // Three beats for A arrived while SLOW's first calls were still hanging (400 ms): A was not held up by SLOW.
+    expect(calls.filter((p) => p.endsWith('/A/heartbeat')).length).toBeGreaterThanOrEqual(3);
+    await es.close();
+  });
+
+  it('own (review) a failing call is logged with its status, once per change, never with the secret', async () => {
+    const es = await fakeEdgeStudio(1_000); // always 503
+    const logs: string[] = [];
+    const stop = new AbortController();
+    startReporting({ edgeStudioUrl: es.origin, secret: 'top-secret-value', sources: ['SRC-1'], publicUrl: null, intervalMs: 10, signal: stop.signal, log: (m) => logs.push(m) });
+    await until(() => es.calls.length >= 6);
+    stop.abort();
+    expect(logs).toEqual(['marketplace report PUT address for SRC-1 failed: HTTP 503', 'marketplace report POST heartbeat for SRC-1 failed: HTTP 503']);
+    expect(logs.join(' ')).not.toContain('top-secret-value');
+    await es.close();
+  });
+
+  it('own (review) the list of sources must be an array of names', () => {
+    const base = { edgeStudioUrl: 'http://127.0.0.1:3001', secret: 's', publicUrl: null, intervalMs: 30_000 };
+    for (const sources of ['SRC-1', [1], [''], null]) expect(() => startReporting({ ...base, sources: sources as never }), JSON.stringify(sources)).toThrow(/sources/);
   });
 });

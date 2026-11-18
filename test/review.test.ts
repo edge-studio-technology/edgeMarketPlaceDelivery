@@ -8,14 +8,14 @@ import { recheckInterval } from '../src/guard.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
 
 // Own tests from the security review of this repository (2026-11-17). Each one fails if its fix is removed.
 
 const dir = mkdtempSync(join(tmpdir(), 'delivery-review-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const cleanup: (() => unknown)[] = [];
-afterEach(async () => { for (const c of cleanup.splice(0).reverse()) await c(); });
+afterEach(async () => { await cancelUnread(); for (const c of cleanup.splice(0).reverse()) await c(); });
 const as = (token: string, extra: Record<string, string> = {}) => ({ headers: { Authorization: `Bearer ${token}`, ...extra } });
 const batch = (n: number, size = 1): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ n, pad: 'x'.repeat(size) }] });
 const FILE = join(dir, 'f.bin'); const BYTES = randomBytes(300_000); writeFileSync(FILE, BYTES);

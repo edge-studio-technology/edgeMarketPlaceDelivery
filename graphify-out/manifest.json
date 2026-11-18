@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "src/publisher-main.ts": {
-    "mtime": 1794916812.1395533,
-    "ast_hash": "ea93ee54d585999923279c2f9066b841",
+    "mtime": 1794997941.6212337,
+    "ast_hash": "918b21e8438402044db01b33440e6da4",
     "semantic_hash": ""
   },
   "src/relay-main.ts": {
@@ -97,6 +97,16 @@
   ".github/workflows/ci.yml": {
     "mtime": 1794993661.8681343,
     "ast_hash": "fef56932275f21139e59e2c601a5431d",
+    "semantic_hash": ""
+  },
+  "src/report.ts": {
+    "mtime": 1794997922.497496,
+    "ast_hash": "85103104918881dae522be8386f2c85d",
+    "semantic_hash": ""
+  },
+  "test/report.test.ts": {
+    "mtime": 1794997798.4958043,
+    "ast_hash": "54bf13affec7f46e87191de9be0db453",
     "semantic_hash": ""
   }
 }

@@ -48,6 +48,8 @@ if (process.env.RELAY_URL) {
   console.log('Relay agent connected out to the relay');
 }
 
+if (!process.env.EDGE_STUDIO_URL && process.env.PUBLIC_URL) console.warn('PUBLIC_URL is set but EDGE_STUDIO_URL is not: the address is never registered, and the marketplace shows this seller offline');
+if (process.env.EDGE_STUDIO_URL && !(config.sources ?? []).length) console.warn('DELIVERY_CONFIG lists no "sources": nothing is reported, and the marketplace shows this seller offline');
 if (process.env.EDGE_STUDIO_URL) {
   startReporting({ edgeStudioUrl: process.env.EDGE_STUDIO_URL.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sources: config.sources ?? [], publicUrl: process.env.PUBLIC_URL?.trim() || null });
   console.log(`Reporting ${(config.sources ?? []).length} source(s) to the marketplace through Edge Studio`);

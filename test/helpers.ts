@@ -2,7 +2,6 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import type express from 'express';
 import type { Marketplace } from '../src/guard.js';
-import { afterEach } from 'vitest';
 
 // A stand-in for the marketplace: the test decides who is entitled, and sees every call made to it.
 export function fakeMarketplace() {
@@ -79,6 +78,8 @@ export async function fetch(input: string | URL | Request, init?: RequestInit): 
   responses.push(res);
   return res;
 }
-afterEach(async () => {
+// Called FIRST in each test file's cleanup, before its servers close their connections (review 2026-11-18:
+// a hook registered here would run after the file's own hooks, i.e. too late).
+export async function cancelUnread() {
   await Promise.all(responses.splice(0).map((r) => (r.bodyUsed ? undefined : r.body?.cancel().catch(() => {}))));
-});
+}
