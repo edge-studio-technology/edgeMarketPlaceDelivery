@@ -1,0 +1,240 @@
+{
+  "communities": {
+    "0": [
+      "node_http",
+      "src_stream",
+      "src_stream_batch",
+      "src_stream_fingerprintof",
+      "src_stream_manifest",
+      "src_stream_memorysource",
+      "src_stream_verifybatch",
+      "test_helpers",
+      "test_helpers_fakemarketplace",
+      "test_helpers_readevents",
+      "test_helpers_serve",
+      "test_helpers_sseevent",
+      "test_helpers_until",
+      "test_publisher_test",
+      "test_publisher_test_as",
+      "test_publisher_test_batch",
+      "test_publisher_test_bytes",
+      "test_publisher_test_dir",
+      "test_publisher_test_file",
+      "test_publisher_test_publisher",
+      "test_publisher_test_servers",
+      "test_publisher_test_sha256"
+    ],
+    "1": [
+      "src_guard",
+      "src_guard_credentialof",
+      "src_guard_deliveryguard",
+      "src_guard_guardedrequest",
+      "src_guard_marketplace",
+      "src_guard_marketplace_check",
+      "src_guard_marketplace_confirm",
+      "src_guard_marketplace_reporterror",
+      "src_publisher",
+      "src_publisher_createpublisher",
+      "src_publisher_fileproblem",
+      "src_publisher_max_file_bytes",
+      "src_publisher_publishedfile",
+      "src_publisher_publisherdeps",
+      "src_stream_batchbytes",
+      "src_stream_manifestof",
+      "src_stream_streamsource",
+      "src_stream_streamsource_oldest",
+      "src_stream_streamsource_subscribe"
+    ],
+    "2": [
+      "express",
+      "noble_hashes",
+      "package",
+      "package_dependencies",
+      "package_dependencies_express",
+      "package_dependencies_noble_hashes",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_start_publisher",
+      "package_scripts_start_relay",
+      "package_scripts_test",
+      "package_scripts_typecheck",
+      "package_type",
+      "package_version"
+    ],
+    "3": [
+      "package_devdependencies",
+      "package_devdependencies_supertest",
+      "package_devdependencies_types_express",
+      "package_devdependencies_types_node",
+      "package_devdependencies_types_supertest",
+      "package_devdependencies_typescript",
+      "package_devdependencies_vitest",
+      "supertest",
+      "types_express",
+      "types_node",
+      "types_supertest",
+      "typescript",
+      "vitest"
+    ],
+    "4": [
+      "ref_node",
+      "ref_test",
+      "tsconfig",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_noemit",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target",
+      "tsconfig_compileroptions_types",
+      "tsconfig_include",
+      "tsconfig_json_ref_src"
+    ],
+    "5": [
+      "ref_tsconfig_json",
+      "tsconfig_build",
+      "tsconfig_build_compileroptions",
+      "tsconfig_build_compileroptions_noemit",
+      "tsconfig_build_compileroptions_outdir",
+      "tsconfig_build_compileroptions_rootdir",
+      "tsconfig_build_extends",
+      "tsconfig_build_include",
+      "tsconfig_build_json_ref_src"
+    ],
+    "6": [
+      "src_marketplace",
+      "src_marketplace_marketplaceclient",
+      "test_marketplace_test",
+      "test_marketplace_test_fake"
+    ],
+    "7": [
+      "vitest_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.1471861471861472,
+    "1": 0.17543859649122806,
+    "2": 0.125,
+    "3": 0.15384615384615385,
+    "4": 0.15384615384615385,
+    "5": 0.2222222222222222,
+    "6": 0.8333333333333334,
+    "7": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_guard_marketplace",
+      "label": "Marketplace",
+      "degree": 8
+    },
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 8
+    },
+    {
+      "id": "src_publisher_createpublisher",
+      "label": "createPublisher()",
+      "degree": 7
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 6
+    },
+    {
+      "id": "src_guard_deliveryguard",
+      "label": "deliveryGuard()",
+      "degree": 5
+    },
+    {
+      "id": "src_stream_manifestof",
+      "label": "manifestOf()",
+      "degree": 5
+    },
+    {
+      "id": "src_stream_streamsource",
+      "label": "StreamSource",
+      "degree": 5
+    },
+    {
+      "id": "test_publisher_test_publisher",
+      "label": "publisher()",
+      "degree": 5
+    },
+    {
+      "id": "src_stream_batchbytes",
+      "label": "batchBytes()",
+      "degree": 4
+    },
+    {
+      "id": "src_stream_fingerprintof",
+      "label": "fingerprintOf()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "publisher()",
+      "target": "createPublisher()",
+      "source_files": [
+        "test/publisher.test.ts",
+        "src/publisher.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "fake()",
+      "target": "marketplaceClient()",
+      "source_files": [
+        "test/marketplace.test.ts",
+        "src/marketplace.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "publisher()",
+      "target": "memorySource()",
+      "source_files": [
+        "test/publisher.test.ts",
+        "src/stream.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "PublisherDeps",
+      "target": "Marketplace",
+      "source_files": [
+        "src/publisher.ts",
+        "src/guard.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "createPublisher()",
+      "target": "deliveryGuard()",
+      "source_files": [
+        "src/publisher.ts",
+        "src/guard.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
