@@ -165,7 +165,13 @@ export function createPublisher(deps: PublisherDeps) {
       clearTimeout(awaitingAck.get(job)?.timer);
       awaitingAck.set(job, { done, timer: setTimeout(() => awaitingAck.delete(job), PENDING_ACK_MS).unref() });
     });
-    res.on('close', () => { if (!res.writableFinished) { body.destroy(); report(deps.marketplace.reportError(token, 'interrupted')); } });
+    // The marketplace's rules §3: a transfer that has started may finish unless the access is revoked. A download
+    // still running is asked about again on the same timer as a stream; a refusal cuts it. The marketplace being
+    // unreachable is not a refusal: the download goes on.
+    const recheck = setInterval(() => {
+      deps.marketplace.check({ token, listingId }).then((r) => { if (r.decision !== 'ALLOW') { body.destroy(); res.destroy(); } }, () => {});
+    }, recheckMs);
+    res.on('close', () => { clearInterval(recheck); if (!res.writableFinished) { body.destroy(); report(deps.marketplace.reportError(token, 'interrupted')); } });
     body.pipe(res);
   });
 

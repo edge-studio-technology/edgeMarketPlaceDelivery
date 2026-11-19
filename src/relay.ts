@@ -19,6 +19,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import express from 'express';
 import { credentialOf, recheckInterval, type Marketplace } from './guard.js';
 
+const MAX_RELAY_BUFFER = 8 * 1024 * 1024; // rules §6: in-memory buffer per connection, at most 8 MB
+
 export interface RelayDeps {
   marketplace: Pick<Marketplace, 'check'>;
   publishers: Record<string, string>; // publisher (seller) id -> the secret its agent presents
@@ -137,6 +139,9 @@ export function createRelay(deps: RelayDeps) {
       passed += chunk.length;
       if (announced !== null && passed > announced) { req.unpipe(buyer); req.destroy(); return buyer.destroy(); }
       peakBufferedBytes = Math.max(peakBufferedBytes, buyer.writableLength);
+      // The marketplace's rules §6: the relay holds at most 8 MB per connection in memory. Back-pressure keeps it far
+      // below that; should a buyer's side still pile up beyond it, the connection is dropped rather than held.
+      if (buyer.writableLength > MAX_RELAY_BUFFER) { req.unpipe(buyer); req.destroy(); buyer.destroy(); }
     });
     req.setTimeout(idleMs, () => { req.destroy(); buyer.destroy(); }); // a seller that stops sending does not hold the buyer forever
     req.pipe(buyer); // memory only, chunk by chunk, with back-pressure

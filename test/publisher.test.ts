@@ -271,6 +271,26 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
   });
 });
 
+// The marketplace's rules §3: a file transfer that has started may finish unless the access is revoked. A slow
+// download is asked about again on the same timer as a stream, and cut when the purchase is revoked.
+describe('rules §3 revocation during a file transfer', () => {
+  it('own (rules §3) a running file download is cut when its purchase is revoked; one the marketplace cannot be asked about goes on', async () => {
+    const big = join(dir, 'big.bin'); writeFileSync(big, randomBytes(40 * 1024 * 1024)); // more than the sockets hold, so it is still running
+    const p = await publisher({ recheckMs: 25, files: { 'L-BIG': big } });
+    const res = await fetch(`${p.origin}/files/L-BIG`, as('token-A'));
+    expect(res.status).toBe(200);
+    const checks = p.m.checks.length;
+    await until(() => p.m.checks.length > checks + 1); // asked again while the buyer has not read yet
+    p.m.entitled.delete('token-A');
+    expect(await res.arrayBuffer().then(() => 'completed', () => 'cut')).toBe('cut'); // the transfer is cut
+    // The marketplace being unreachable is not a revocation: that download completes.
+    const q = await publisher({ recheckMs: 25, files: { 'L-BIG': big } });
+    const res2 = await fetch(`${q.origin}/files/L-BIG`, as('token-A'));
+    q.m.down = true;
+    expect(await res2.arrayBuffer().then((b) => b.byteLength, () => -1)).toBe(40 * 1024 * 1024);
+  }, 20_000);
+});
+
 describe('FR-13 entitlement enforced by the seller delivery agent', () => {
   it('TC-FR13-28 Seller delivery agent enforces entitlement end-to-end: allowed, then denied within 60 s (against a stand-in marketplace)', async () => {
     const p = await publisher();
