@@ -16,7 +16,10 @@ is the repository `edgeMarketPlace`; it never stores sellers' data. This reposit
    of NDJSON records (each with `record_id`, `timestamp_utc`, `batch_id`); per batch a `manifest` event, then one `record`
    event per line, the last carrying the batch id; reconnect with `Last-Event-ID` replays up to 10 minutes as
    `replay-manifest`/`replay-record` events, and a `gap` event names batches no longer held.
-4. `src/relay.ts` and `src/agent.ts`: the relay and the seller-side agent that connects out to it.
+4. `src/feed.ts`: a stream listing's readings, polled from Edge Studio every 10 seconds (one batch per poll; each
+   record carries the reading, its attested hash and its Integritas proof). Configured with `"streams"` in
+   `DELIVERY_CONFIG` (listing id to Edge Studio source id).
+5. `src/relay.ts` and `src/agent.ts`: the relay and the seller-side agent that connects out to it.
 
 ## Run
 
