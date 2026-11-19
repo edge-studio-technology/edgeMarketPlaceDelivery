@@ -21,8 +21,7 @@ import { runAgent } from './agent.js';
 import { marketplaceClient } from './marketplace.js';
 import { createPublisher, fileProblem, type PublishedFile } from './publisher.js';
 import { startReporting } from './report.js';
-import { startFeed } from './feed.js';
-import { memorySource, type StreamSource } from './stream.js';
+import { startFeed, wireStreams } from './feed.js';
 
 const need = (key: string) => process.env[key]?.trim() || (() => { throw new Error(`Configuration: ${key} is required`); })();
 const marketplaceUrl = need('MARKETPLACE_URL');
@@ -42,15 +41,10 @@ const host = '127.0.0.1';
 const relaySecret = randomBytes(32).toString('hex');
 // FR-17: each stream listing delivers its Edge Studio source's readings, polled from Edge Studio (src/feed.ts).
 const streamConfig = config.streams ?? {};
-for (const [listingId, sourceId] of Object.entries(streamConfig)) if (typeof sourceId !== 'string' || !sourceId) throw new Error(`Configuration: stream for listing ${listingId} must name an Edge Studio source id`);
 if (Object.keys(streamConfig).length && !process.env.EDGE_STUDIO_URL) throw new Error('Configuration: "streams" need EDGE_STUDIO_URL (the readings come from Edge Studio)');
-const streams = new Map<string, StreamSource>();
-const feeds = new Map<string, ReturnType<typeof startFeed>>(); // by source id: when its last reading arrived
-for (const [listingId, sourceId] of Object.entries(streamConfig)) {
-  const stream = memorySource(sourceId);
-  streams.set(listingId, stream);
-  if (!feeds.has(sourceId)) feeds.set(sourceId, startFeed({ edgeStudioUrl: process.env.EDGE_STUDIO_URL!.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sourceId, stream }));
-}
+// One stream and one feed per source, shared by its listings; feeds: when each source's last reading arrived.
+const { streams, feeds } = wireStreams(streamConfig, (sourceId, stream) =>
+  startFeed({ edgeStudioUrl: process.env.EDGE_STUDIO_URL!.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sourceId, stream }));
 const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, file: (id) => (Object.hasOwn(files, id) ? files[id] : null), stream: (id) => streams.get(id) ?? null });
 app.listen(port, host, () => console.log(`Publisher delivery service on ${host}:${port}; ${Object.keys(files).length} file listing(s), ${streams.size} stream listing(s)`));
 

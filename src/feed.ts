@@ -10,9 +10,9 @@
 // Integritas proof reference (null until stamped). The batch manifest's own status stays "unverified": no proof
 // covers the batch bytes as a whole (TC-FR17-11 "others unverified"); the per-reading proofs travel in the records.
 
-import type { Batch, StreamRecord } from './stream.js';
+import { memorySource, type Batch, type StreamRecord, type StreamSource } from './stream.js';
 
-const POLL_MS = 10_000; // ponytail: one request per stream every 10 s, within Edge Studio's 60-per-minute limit for a few streams; one combined call if many
+const POLL_MS = 10_000; // one request per source every 10 s; Edge Studio limits these reads separately from heartbeats
 const CALL_TIMEOUT_MS = 10_000;
 
 type Reading = { id: string; createdAt: string; data: unknown; hash: string | null; proof: string | null };
@@ -29,7 +29,9 @@ export function startFeed(opts: {
   const url = `${opts.edgeStudioUrl.replace(/\/$/, '')}/api/marketplace/delivery/sources/${encodeURIComponent(opts.sourceId)}/reads`;
   const log = opts.log ?? ((m: string) => console.error(m));
   let cursor: string | undefined; // undefined until Edge Studio has said where "now" is
-  let batchId = opts.stream.newest() ?? 0;
+  // Batch ids continue from the clock (milliseconds), then count up by one: after a restart they are still higher
+  // than any a buyer has seen, and the jump tells a reconnecting buyer that batches were missed (review 2026-11-19).
+  let batchId = Math.max(opts.stream.newest() ?? 0, Date.now());
   let lastDataAt: Date | null = null;
   let failing = false;
 
@@ -67,4 +69,23 @@ export function startFeed(opts: {
   void loop();
 
   return { lastDataAt: () => lastDataAt };
+}
+
+// The stream listings of DELIVERY_CONFIG "streams" (listing id -> Edge Studio source id): one stream and one feed per
+// source, shared by every listing of that source (review 2026-11-19: a second listing used to get no data).
+export function wireStreams(config: Record<string, string>, start: (sourceId: string, stream: ReturnType<typeof memorySource>) => { lastDataAt(): Date | null }) {
+  const bySource = new Map<string, ReturnType<typeof memorySource>>();
+  const feeds = new Map<string, { lastDataAt(): Date | null }>();
+  const streams = new Map<string, StreamSource>();
+  for (const [listingId, sourceId] of Object.entries(config)) {
+    if (typeof sourceId !== 'string' || !sourceId) throw new Error(`Configuration: stream for listing ${listingId} must name an Edge Studio source id`);
+    let stream = bySource.get(sourceId);
+    if (!stream) {
+      stream = memorySource(sourceId);
+      bySource.set(sourceId, stream);
+      feeds.set(sourceId, start(sourceId, stream));
+    }
+    streams.set(listingId, stream);
+  }
+  return { streams, feeds };
 }
