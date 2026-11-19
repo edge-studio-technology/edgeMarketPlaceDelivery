@@ -409,6 +409,17 @@ describe('review: nothing is left behind, and nobody can make a machine hold the
     expect(s.stream.subscribers()).toBe(0);
   });
 
+  // The marketplace's rules (docs/IMPLEMENTATION-RULES-FINAL.md §3 there): at most 3 concurrent connections per
+  // subscription, by default.
+  it('a subscription holds at most 3 stream connections at once by default', async () => {
+    const s = await seller();
+    const open = [];
+    for (let i = 0; i < 3; i++) open.push(await fetch(`${s.origin}/streams/L-STREAM`, as('token-A')));
+    const fourth = await fetch(`${s.origin}/streams/L-STREAM`, as('token-A'));
+    expect([open.map((r) => r.status), fourth.status, await fourth.json()]).toEqual([[200, 200, 200], 429, { error: 'too_many_streams' }]);
+    for (const r of open) await r.body!.cancel();
+  });
+
   it('one credential cannot open stream connections or relay requests without limit', async () => {
     const s = await seller(undefined, { maxStreams: 2 });
     const open = [await fetch(`${s.origin}/streams/L-STREAM`, as('token-A')), await fetch(`${s.origin}/streams/L-STREAM`, as('token-A'))];

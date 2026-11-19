@@ -31,7 +31,7 @@ export interface PublisherDeps {
   requireTls?: boolean; // on in every deployment: plain-HTTP requests are refused (TC-FR16-05, TC-FR17-07)
   recheckMs?: number; // how often a running stream's entitlement is asked about again; at most 30 s
   keepaliveMs?: number; // a quiet stream sends a comment line this often, so nothing on the way cuts it as idle (default 15 s)
-  maxStreamsPerCredential?: number; // open stream connections one credential may hold (default 5)
+  maxStreamsPerCredential?: number; // open stream connections one purchase may hold (default 3: the marketplace's rule, 3 per subscription)
   // Shared with this seller's relay agent (src/agent.ts): marks a request as coming through the relay and
   // authorises the agent's "the buyer got it" confirmation. Absent: no relay path.
   relaySecret?: string;
@@ -51,7 +51,7 @@ export function createPublisher(deps: PublisherDeps) {
   // directly cannot claim it with a header.
   app.set('trust proxy', 'loopback');
   const recheckMs = recheckInterval(deps.recheckMs);
-  const maxStreams = deps.maxStreamsPerCredential ?? 5;
+  const maxStreams = deps.maxStreamsPerCredential ?? 3;
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
