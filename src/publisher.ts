@@ -216,7 +216,11 @@ export function createPublisher(deps: PublisherDeps) {
 
     const last = /^\d+$/.test(String(req.headers['last-event-id'] ?? '')) ? Number(req.headers['last-event-id']) : null;
     const oldest = source.oldest();
-    if (last !== null && oldest !== null && oldest > last + 1) send('gap', null, JSON.stringify({ missingFrom: last + 1, missingTo: oldest - 1 }));
+    // The batches after `last` that can no longer be replayed: up to the oldest one still in the window, or, when
+    // nothing held is recent enough, up to the newest one held (stage review 2026-11-19).
+    const newest = source.newest();
+    const missingTo = oldest !== null ? oldest - 1 : newest;
+    if (last !== null && missingTo !== null && missingTo > last) send('gap', null, JSON.stringify({ missingFrom: last + 1, missingTo }));
     stop = source.subscribe(last, (b) => {
       const lines = recordLines(b);
       const kind = replaying ? 'replay-' : '';

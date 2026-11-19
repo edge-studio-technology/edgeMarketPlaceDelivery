@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createPublisher, fileProblem, MAX_FILE_BYTES } from '../src/publisher.js';
-import { fingerprintOf, memorySource, verifyBatch, type Batch } from '../src/stream.js';
+import { fingerprintOf, memorySource, recordLines, verifyBatch, type Batch } from '../src/stream.js';
 import { batchesOf, fakeMarketplace, readEvents, serve, until, fetch, cancelUnread, withIds } from './helpers.js';
 
 // The publisher's delivery service against a stand-in marketplace, over real local HTTP connections.
@@ -22,6 +22,7 @@ const BYTES = randomBytes(300_000);
 writeFileSync(FILE, BYTES);
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const clock = { now: new Date('2026-11-16T12:09:00Z') };
+afterEach(() => { clock.now = new Date('2026-11-16T12:09:00Z'); }); // a test that moves the stream's clock never leaks into the next
 async function publisher(opts: { recheckMs?: number; requireTls?: boolean; files?: Record<string, string> } = {}) {
   const m = fakeMarketplace();
   const stream = memorySource('SRC-V', 3, () => clock.now); // the stream's clock: replays reach back 10 minutes (rules §6)
@@ -249,7 +250,24 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     const events = await readEvents(back, (e) => withIds(e).length === 2);
     expect(JSON.parse(events[0].data)).toEqual({ missingFrom: 2, missingTo: 3 });
     expect(batchesOf(events).map((b) => [b.id, b.replay])).toEqual([['4', true], ['5', true]]);
-    clock.now = new Date('2026-11-16T12:09:00Z');
+  });
+
+  // Stage review 2026-11-19 (m6, m7).
+  it('own (review) when everything held is older than 10 minutes, the missed batches are still reported as a gap', async () => {
+    const p = await publisher();
+    for (const n of [1, 2, 3]) p.stream.push(batch(n));
+    clock.now = new Date('2026-11-16T12:20:00Z'); // all three ended more than 10 minutes ago
+    const back = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': '1' }));
+    const [gap] = await readEvents(back, (e) => e.length === 1);
+    expect([gap.event, JSON.parse(gap.data)]).toEqual(['gap', { missingFrom: 2, missingTo: 3 }]);
+  });
+
+  it('own (review) a reading cannot replace its batch_id; a record without record_id or timestamp_utc is refused', () => {
+    const lines = recordLines({ batchId: 7, from: 'a', to: 'b', records: [{ record_id: 'r', timestamp_utc: 't', batch_id: 'FAKE', v: 1 } as never] });
+    expect(JSON.parse(lines[0])).toEqual({ record_id: 'r', timestamp_utc: 't', batch_id: 7, v: 1 });
+    const src = memorySource('SRC-V');
+    expect(() => src.push({ batchId: 1, from: 'a', to: 'b', records: [{ timestamp_utc: 't' } as never] })).toThrow(/record_id/);
+    expect(() => src.push({ batchId: 1, from: 'a', to: 'b', records: [{ record_id: 'r' } as never] })).toThrow(/timestamp_utc/);
   });
 });
 

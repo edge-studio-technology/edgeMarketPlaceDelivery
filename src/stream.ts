@@ -29,7 +29,8 @@ export interface Manifest {
 }
 
 // The records of a batch as delivered: one JSON line each, starting with record_id, timestamp_utc and batch_id.
-export const recordLines = (b: Batch) => b.records.map(({ record_id, timestamp_utc, ...reading }) => JSON.stringify({ record_id, timestamp_utc, batch_id: b.batchId, ...reading }));
+// A reading's own batch_id field never replaces the real one (stage review 2026-11-19).
+export const recordLines = (b: Batch) => b.records.map(({ record_id, timestamp_utc, batch_id: _ignored, ...reading }) => JSON.stringify({ record_id, timestamp_utc, batch_id: b.batchId, ...reading }));
 // The bytes of a batch as delivered: its NDJSON lines, each ending in a line feed. The fingerprint is taken over
 // exactly this text; a buyer rebuilds it from the record events of the batch (batchText).
 export const batchText = (lines: string[]) => lines.map((l) => `${l}\n`).join('');
@@ -51,6 +52,7 @@ export function verifyBatch(receivedText: string, manifest: Pick<Manifest, 'fing
 export interface StreamSource {
   source: string;
   oldest(): number | null;
+  newest(): number | null; // the newest batch held at all (also when it is older than the replay window)
   subscribe(after: number | null, onBatch: (b: Batch) => void): () => void;
   subscribers(): number; // how many connections are listening right now
 }
@@ -67,8 +69,14 @@ export function memorySource(source: string, keep = 100, now: () => Date = () =>
   return {
     source,
     oldest: () => held.find(recent)?.batchId ?? null,
+    newest: () => held.at(-1)?.batchId ?? null,
     subscribers: () => listeners.size,
     push(b: Batch) {
+      // Rules §6: every record carries record_id and timestamp_utc; a batch without them is refused, never sent.
+      for (const r of b.records) {
+        if (typeof r.record_id !== 'string' || !r.record_id) throw new Error(`batch ${b.batchId}: a record has no record_id`);
+        if (typeof r.timestamp_utc !== 'string' || !r.timestamp_utc) throw new Error(`batch ${b.batchId}: a record has no timestamp_utc`);
+      }
       held.push(b);
       if (held.length > keep) held.shift();
       for (const l of [...listeners]) l(b);
