@@ -88,4 +88,21 @@ describe('Live streams fed from Edge Studio (FR-17)', () => {
     expect(streams.get('L-3')).not.toBe(streams.get('L-1'));
     expect(started).toEqual(['SRC-A', 'SRC-B']);
   });
+
+  it('own (review) when delivering a batch fails, the same readings are asked for again (the cursor waits for the push)', async () => {
+    const es = await fakeEdgeStudio((after) => {
+      if (after === undefined) return { body: { reads: [], cursor: 'r0' } };
+      if (after === 'r0') return { body: { reads: [{ id: 'r1', createdAt: '2026-11-19T10:00:00.000Z', data: 1, hash: 'h1', proof: null }], cursor: 'r1' } };
+      return { body: { reads: [], cursor: after } };
+    });
+    const pushed: string[] = [];
+    let failNext = true;
+    const stream = { newest: () => null, push(b: Batch) { if (failNext) { failNext = false; throw new Error('push failed'); } pushed.push(...b.records.map((r) => r.record_id)); } };
+    const stop = new AbortController();
+    startFeed({ edgeStudioUrl: es.origin, secret: 's', sourceId: 'SRC-4', stream, intervalMs: 10, log: () => {}, signal: stop.signal });
+    await until(() => es.calls.some((c) => c.after === 'r1'));
+    stop.abort();
+    expect(es.calls.filter((c) => c.after === 'r0').length).toBeGreaterThanOrEqual(2); // asked again after the failed push
+    expect(pushed).toEqual(['r1']);
+  });
 });
