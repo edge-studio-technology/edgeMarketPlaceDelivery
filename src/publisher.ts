@@ -15,7 +15,7 @@
 import { createReadStream, statSync } from 'node:fs';
 import express from 'express';
 import { deliveryGuard, recheckInterval, type GuardedRequest, type Marketplace } from './guard.js';
-import { batchBytes, manifestOf, type StreamSource } from './stream.js';
+import { manifestOf, recordLines, type StreamSource } from './stream.js';
 
 export const MAX_FILE_BYTES = 100 * 1024 * 1024; // approved limit: 100 MB per file (TC-FR16-08)
 const MAX_STREAM_BUFFER = 4 * 1024 * 1024; // a buyer who does not read falls this far behind, then is disconnected
@@ -180,10 +180,12 @@ export function createPublisher(deps: PublisherDeps) {
     res.json({ recorded: true });
   });
 
-  // ---- Streams, as Server-Sent Events. Each event is one batch: "id" is the batch id, "data" is one JSON line
-  // { manifest, records } where manifest.fingerprint covers exactly the text of `records` (see src/stream.ts).
-  // A client that reconnects sends Last-Event-ID and gets what it missed; if some of it is no longer held, a
-  // "gap" event says which batches are missing (TC-FR17-08).
+  // ---- Streams, as Server-Sent Events of NDJSON records (the marketplace's rules §6). For each batch: a "manifest"
+  // event (source, batch id, time range, fingerprint, proof reference), then one "record" event per record, each
+  // one JSON line carrying record_id, timestamp_utc and batch_id. The batch's last event carries "id: <batch id>",
+  // so a client that reconnects sends Last-Event-ID and gets the batches it missed, from the last 10 minutes; those
+  // come as "replay-manifest" and "replay-record" events. If some are no longer held, a "gap" event says which
+  // (TC-FR17-08). The manifest's fingerprint covers exactly the batch's record lines (src/stream.ts batchText).
   const openStreams = new Map<string, number>(); // purchase -> open stream connections (a fresh link is the same purchase)
   app.get('/streams/:listingId', known('stream'), guard, (req: GuardedRequest, res) => {
     const token = req.credential!;
@@ -216,9 +218,10 @@ export function createPublisher(deps: PublisherDeps) {
     const oldest = source.oldest();
     if (last !== null && oldest !== null && oldest > last + 1) send('gap', null, JSON.stringify({ missingFrom: last + 1, missingTo: oldest - 1 }));
     stop = source.subscribe(last, (b) => {
-      const records = batchBytes(b);
-      // The records text is embedded unchanged, so the buyer can fingerprint exactly what was delivered.
-      send('batch', b.batchId, `{"manifest":${JSON.stringify(manifestOf(source.source, b))},"records":${records}}`);
+      const lines = recordLines(b);
+      const kind = replaying ? 'replay-' : '';
+      send(`${kind}manifest`, lines.length ? null : b.batchId, JSON.stringify(manifestOf(source.source, b)));
+      lines.forEach((line, i) => send(`${kind}record`, i === lines.length - 1 ? b.batchId : null, line));
     });
 
     replaying = false;

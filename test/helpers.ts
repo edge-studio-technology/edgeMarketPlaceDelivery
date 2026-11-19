@@ -67,6 +67,20 @@ export async function readEvents(res: Response, until: (events: SseEvent[]) => b
   await reader.cancel().catch(() => {});
   return events;
 }
+// The stream protocol (marketplace rules §6): a batch is a manifest event, then one record event per NDJSON line; its
+// last event carries the batch id. withIds: one event per finished batch. batchesOf: the batches rebuilt, each with
+// its manifest, its record lines, the text the fingerprint covers, and whether it came as a replay.
+export const withIds = (events: SseEvent[]) => events.filter((e) => e.id !== null);
+export function batchesOf(events: SseEvent[]) {
+  const out: { id: string; replay: boolean; manifest: Record<string, unknown>; lines: string[]; text: string }[] = [];
+  let cur: { manifest: Record<string, unknown>; lines: string[]; replay: boolean } | null = null;
+  for (const e of events) {
+    if (e.event === 'manifest' || e.event === 'replay-manifest') cur = { manifest: JSON.parse(e.data), lines: [], replay: e.event === 'replay-manifest' };
+    else if ((e.event === 'record' || e.event === 'replay-record') && cur) cur.lines.push(e.data);
+    if (e.id !== null && cur) { out.push({ id: e.id, ...cur, text: cur.lines.map((l) => `${l}\n`).join('') }); cur = null; }
+  }
+  return out;
+}
 export const until = async (cond: () => boolean, ms = 2000) => { const end = Date.now() + ms; while (!cond() && Date.now() < end) await new Promise((r) => setTimeout(r, 5)); };
 
 // fetch for tests. Many tests look only at a response's status; a body nobody reads stays paused in Node's fetch,

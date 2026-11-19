@@ -1,17 +1,20 @@
-// Stream batches and their manifest (FR-17, Decision D-02).
-// A stream is delivered as batches. Every batch travels with a manifest saying which source it is from, its
-// id, the time range it covers, the SHA3-256 fingerprint of the exact bytes delivered, and the Integritas proof
-// reference once the batch is attested. The buyer verifies on the bytes they received (TC-FR17-03, TC-FR17-05).
-// Used by the publisher service (to build manifests) and by buyers' clients (to verify).
+// Stream batches and their manifest (FR-17, Decision D-02), in the marketplace's stream protocol
+// (docs/IMPLEMENTATION-RULES-FINAL.md §6 there): Server-Sent Events of NDJSON records. Each record carries
+// record_id, timestamp_utc and batch_id. Every batch travels with a manifest event saying which source it is from,
+// its id, the time range it covers, the SHA3-256 fingerprint of the exact bytes delivered (the batch's NDJSON
+// lines), and the Integritas proof reference once the batch is attested. The buyer verifies on the bytes they
+// received (TC-FR17-03, TC-FR17-05). Used by the publisher service and by buyers' clients.
 
 import { sha3_256 } from '@noble/hashes/sha3';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 
+// One reading. record_id and timestamp_utc are required; any other fields are the reading itself.
+export interface StreamRecord { record_id: string; timestamp_utc: string; [field: string]: unknown }
 export interface Batch {
   batchId: number; // counts up by one; a jump tells the buyer that batches are missing
   from: string; // time range covered, ISO
   to: string;
-  records: unknown[];
+  records: StreamRecord[];
   proofRef?: string; // Integritas reference, once the batch has been attested
 }
 export interface Manifest {
@@ -25,8 +28,12 @@ export interface Manifest {
   proofRef: string | null;
 }
 
-// The bytes of a batch as delivered: one line of JSON. The fingerprint is taken over exactly this text.
-export const batchBytes = (b: Batch) => JSON.stringify(b.records);
+// The records of a batch as delivered: one JSON line each, starting with record_id, timestamp_utc and batch_id.
+export const recordLines = (b: Batch) => b.records.map(({ record_id, timestamp_utc, ...reading }) => JSON.stringify({ record_id, timestamp_utc, batch_id: b.batchId, ...reading }));
+// The bytes of a batch as delivered: its NDJSON lines, each ending in a line feed. The fingerprint is taken over
+// exactly this text; a buyer rebuilds it from the record events of the batch (batchText).
+export const batchText = (lines: string[]) => lines.map((l) => `${l}\n`).join('');
+export const batchBytes = (b: Batch) => batchText(recordLines(b));
 export const fingerprintOf = (text: string) => bytesToHex(sha3_256(utf8ToBytes(text)));
 
 export function manifestOf(source: string, b: Batch): Manifest {
@@ -48,14 +55,18 @@ export interface StreamSource {
   subscribers(): number; // how many connections are listening right now
 }
 
-// A stream source kept in memory: the publisher pushes batches in; the last `keep` are held so a subscriber who
-// reconnects can catch up (TC-FR17-08). This is the publisher's own data on the publisher's own machine.
-export function memorySource(source: string, keep = 100) {
+// A stream source kept in memory: the publisher pushes batches in, and those that ended within the replay window
+// (10 minutes, rules §6; at most `keep`) are held, so a subscriber who reconnects can catch up (TC-FR17-08). This is
+// the publisher's own data on the publisher's own machine.
+export const REPLAY_WINDOW_MS = 10 * 60_000;
+export function memorySource(source: string, keep = 100, now: () => Date = () => new Date()) {
   const held: Batch[] = [];
   const listeners = new Set<(b: Batch) => void>();
+  // Still within the replay window (a batch whose end time cannot be read is kept until `keep` pushes it out).
+  const recent = (b: Batch) => { const end = Date.parse(b.to); return Number.isNaN(end) || end >= now().getTime() - REPLAY_WINDOW_MS; };
   return {
     source,
-    oldest: () => held[0]?.batchId ?? null,
+    oldest: () => held.find(recent)?.batchId ?? null,
     subscribers: () => listeners.size,
     push(b: Batch) {
       held.push(b);
@@ -65,7 +76,7 @@ export function memorySource(source: string, keep = 100) {
     // Records the proof for a batch that was delivered before it was attested.
     attest(batchId: number, proofRef: string) { const b = held.find((x) => x.batchId === batchId); if (b) b.proofRef = proofRef; },
     subscribe(after: number | null, onBatch: (b: Batch) => void) {
-      if (after !== null) for (const b of held) if (b.batchId > after) onBatch(b);
+      if (after !== null) for (const b of held) if (b.batchId > after && recent(b)) onBatch(b);
       listeners.add(onBatch);
       return () => { listeners.delete(onBatch); };
     },

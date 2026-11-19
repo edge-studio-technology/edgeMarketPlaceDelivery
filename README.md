@@ -12,7 +12,10 @@ is the repository `edgeMarketPlace`; it never stores sellers' data. This reposit
 
 1. `src/guard.ts`: the access check in front of every data route, and the three calls made to the marketplace.
 2. `src/publisher.ts`: file and stream routes.
-3. `src/stream.ts`: stream batches, their manifest and how a buyer verifies a batch.
+3. `src/stream.ts`: stream batches, their manifest and how a buyer verifies a batch. The protocol: Server-Sent Events
+   of NDJSON records (each with `record_id`, `timestamp_utc`, `batch_id`); per batch a `manifest` event, then one `record`
+   event per line, the last carrying the batch id; reconnect with `Last-Event-ID` replays up to 10 minutes as
+   `replay-manifest`/`replay-record` events, and a `gap` event names batches no longer held.
 4. `src/relay.ts` and `src/agent.ts`: the relay and the seller-side agent that connects out to it.
 
 ## Run

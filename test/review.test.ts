@@ -8,7 +8,7 @@ import { recheckInterval } from '../src/guard.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread, withIds } from './helpers.js';
 
 // Own tests from the security review of this repository (2026-11-17). Each one fails if its fix is removed.
 
@@ -17,7 +17,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const cleanup: (() => unknown)[] = [];
 afterEach(async () => { await cancelUnread(); for (const c of cleanup.splice(0).reverse()) await c(); });
 const as = (token: string, extra: Record<string, string> = {}) => ({ headers: { Authorization: `Bearer ${token}`, ...extra } });
-const batch = (n: number, size = 1): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ n, pad: 'x'.repeat(size) }] });
+const batch = (n: number, size = 1): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ record_id: `r${n}`, timestamp_utc: '2026-11-16T12:00:00Z', n, pad: 'x'.repeat(size) }] });
 const FILE = join(dir, 'f.bin'); const BYTES = randomBytes(300_000); writeFileSync(FILE, BYTES);
 const SECRET = { PA: 'relay-secret-of-publisher-pa-0001', PB: 'relay-secret-of-publisher-pb-0002' };
 const LOCAL = 'local-relay-secret';
@@ -122,7 +122,7 @@ describe('second review: holes left by the first round of fixes', () => {
     for (let attempt = 0; attempt < 5; attempt++) {
       const res = await fetch(`${s.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': '0' }));
       expect(res.status, `attempt ${attempt}`).toBe(200);
-      const events = await readEvents(res, (e) => e.length === 6, 5000);
+      const events = withIds(await readEvents(res, (e) => withIds(e).length === 6, 5000));
       expect(events.map((e) => e.id), `attempt ${attempt}`).toEqual(['1', '2', '3', '4', '5', '6']);
     }
     await until(() => s.stream.subscribers() === 0);
@@ -161,10 +161,10 @@ describe('second review: holes left by the first round of fixes', () => {
     cleanup.push(() => stop.abort(), relay.close, pub.close);
     await until(() => app.online('PA'));
     const res = await fetch(`${relay.origin}/p/PA/streams/L-STREAM`, as('token-A'));
-    const reading = readEvents(res, (e) => e.length === 1, 3000);
+    const reading = readEvents(res, (e) => withIds(e).length === 1, 3000);
     await quiet(1200); // three times the idle limit, with no batch at all
     stream.push(batch(1));
-    expect((await reading).map((e) => [e.event, e.id])).toEqual([['batch', '1']]);
+    expect((await reading).map((e) => [e.event, e.id])).toEqual([['manifest', null], ['record', '1']]);
   });
 
   it('a download resumed with a fresh link for the same purchase still adds up; a shrunken or empty file is handled', async () => {

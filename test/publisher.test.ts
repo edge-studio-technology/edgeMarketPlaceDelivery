@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createPublisher, fileProblem, MAX_FILE_BYTES } from '../src/publisher.js';
 import { fingerprintOf, memorySource, verifyBatch, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
+import { batchesOf, fakeMarketplace, readEvents, serve, until, fetch, cancelUnread, withIds } from './helpers.js';
 
 // The publisher's delivery service against a stand-in marketplace, over real local HTTP connections.
 // Contract cases of FR-16 (#1346), FR-17 (#1347) and FR-13 (#1340). Local runs; the Staging run with a real
@@ -21,9 +21,10 @@ const FILE = join(dir, 'file-orig.bin');
 const BYTES = randomBytes(300_000);
 writeFileSync(FILE, BYTES);
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
+const clock = { now: new Date('2026-11-16T12:09:00Z') };
 async function publisher(opts: { recheckMs?: number; requireTls?: boolean; files?: Record<string, string> } = {}) {
   const m = fakeMarketplace();
-  const stream = memorySource('SRC-V', 3);
+  const stream = memorySource('SRC-V', 3, () => clock.now); // the stream's clock: replays reach back 10 minutes (rules §6)
   const files: Record<string, string> = { 'L-FILE': FILE, ...opts.files };
   const app = createPublisher({
     marketplace: m.api, recheckMs: opts.recheckMs, requireTls: opts.requireTls,
@@ -35,7 +36,8 @@ async function publisher(opts: { recheckMs?: number; requireTls?: boolean; files
   return { m, stream, origin: s.origin };
 }
 const as = (token: string, extra: Record<string, string> = {}) => ({ headers: { Authorization: `Bearer ${token}`, ...extra } });
-const batch = (n: number, proofRef?: string): Batch => ({ batchId: n, from: `2026-11-16T12:0${n}:00Z`, to: `2026-11-16T12:0${n}:59Z`, records: [{ t: n, vibration: 0.1 * n }, { t: n + 0.5, vibration: 0.2 }], proofRef });
+const batch = (n: number, proofRef?: string): Batch => ({ batchId: n, from: `2026-11-16T12:0${n}:00Z`, to: `2026-11-16T12:0${n}:59Z`,
+  records: [{ record_id: `r${n}-1`, timestamp_utc: `2026-11-16T12:0${n}:00Z`, vibration: 0.1 * n }, { record_id: `r${n}-2`, timestamp_utc: `2026-11-16T12:0${n}:30Z`, vibration: 0.2 }], proofRef });
 
 describe('FR-16 file delivery at the seller boundary', () => {
   it('TC-FR16-03 Unentitled request denied at seller: seller boundary denies (401/403)', async () => {
@@ -146,33 +148,34 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     p.stream.push(batch(1, 'integritas:uid:batch-1'));
     p.stream.push(batch(2)); // delivered before it is attested
     p.stream.push(batch(3, 'integritas:uid:batch-3'));
-    const events = await readEvents(res, (e) => e.length === 3);
-    expect(events.map((e) => [e.event, e.id])).toEqual([['batch', '1'], ['batch', '2'], ['batch', '3']]);
-    const received = events.map((e) => {
-      const records = e.data.slice(e.data.indexOf(',"records":') + 11, -1); // the records text exactly as delivered
-      return { manifest: JSON.parse(e.data).manifest, records };
-    });
+    const events = await readEvents(res, (e) => withIds(e).length === 3);
+    // Rules §6: a manifest event, then one record event per NDJSON line; the batch's last event carries its id.
+    expect(events.map((e) => [e.event, e.id])).toEqual([1, 2, 3].flatMap((n) => [['manifest', null], ['record', null], ['record', String(n)]]));
+    const received = batchesOf(events);
     expect(received.map((r) => r.manifest)).toEqual([
-      { source: 'SRC-V', batchId: 1, from: '2026-11-16T12:01:00Z', to: '2026-11-16T12:01:59Z', fingerprint: fingerprintOf(received[0].records), status: 'verified', proofRef: 'integritas:uid:batch-1' },
-      { source: 'SRC-V', batchId: 2, from: '2026-11-16T12:02:00Z', to: '2026-11-16T12:02:59Z', fingerprint: fingerprintOf(received[1].records), status: 'unverified', proofRef: null },
-      { source: 'SRC-V', batchId: 3, from: '2026-11-16T12:03:00Z', to: '2026-11-16T12:03:59Z', fingerprint: fingerprintOf(received[2].records), status: 'verified', proofRef: 'integritas:uid:batch-3' },
+      { source: 'SRC-V', batchId: 1, from: '2026-11-16T12:01:00Z', to: '2026-11-16T12:01:59Z', fingerprint: fingerprintOf(received[0].text), status: 'verified', proofRef: 'integritas:uid:batch-1' },
+      { source: 'SRC-V', batchId: 2, from: '2026-11-16T12:02:00Z', to: '2026-11-16T12:02:59Z', fingerprint: fingerprintOf(received[1].text), status: 'unverified', proofRef: null },
+      { source: 'SRC-V', batchId: 3, from: '2026-11-16T12:03:00Z', to: '2026-11-16T12:03:59Z', fingerprint: fingerprintOf(received[2].text), status: 'verified', proofRef: 'integritas:uid:batch-3' },
+    ]);
+    // Each record carries record_id, timestamp_utc and batch_id, then the reading.
+    expect(received[0].lines.map((l) => JSON.parse(l))).toEqual([
+      { record_id: 'r1-1', timestamp_utc: '2026-11-16T12:01:00Z', batch_id: 1, vibration: 0.1 },
+      { record_id: 'r1-2', timestamp_utc: '2026-11-16T12:01:30Z', batch_id: 1, vibration: 0.2 },
     ]);
     // The buyer verifies each batch on the bytes received, and gets the same answer every time.
-    for (const r of received) expect([verifyBatch(r.records, r.manifest), verifyBatch(r.records, r.manifest)]).toEqual(['match', 'match']);
-    expect(JSON.parse(received[0].records)).toEqual(batch(1).records);
+    for (const r of received) expect([verifyBatch(r.text, r.manifest as { fingerprint: string }), verifyBatch(r.text, r.manifest as { fingerprint: string })]).toEqual(['match', 'match']);
   });
 
   it('TC-FR17-05 Altered batch fails verification', async () => {
     const p = await publisher();
     const res = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'));
     p.stream.push(batch(1, 'integritas:uid:batch-1'));
-    const [e] = await readEvents(res, (x) => x.length === 1);
-    const manifest = JSON.parse(e.data).manifest;
-    const records = e.data.slice(e.data.indexOf(',"records":') + 11, -1);
-    expect(verifyBatch(records, manifest)).toBe('match');
-    expect(verifyBatch(records.replace('0.1', '0.2'), manifest)).toBe('mismatch'); // one value changed
-    expect(verifyBatch(`${records} `, manifest)).toBe('mismatch'); // one byte added
-    expect(verifyBatch(records, { fingerprint: 'not-a-fingerprint' })).toBe('mismatch');
+    const [b] = batchesOf(await readEvents(res, (x) => withIds(x).length === 1));
+    const manifest = b.manifest as { fingerprint: string };
+    expect(verifyBatch(b.text, manifest)).toBe('match');
+    expect(verifyBatch(b.text.replace('0.1', '0.2'), manifest)).toBe('mismatch'); // one value changed
+    expect(verifyBatch(`${b.text} `, manifest)).toBe('mismatch'); // one byte added
+    expect(verifyBatch(b.text, { fingerprint: 'not-a-fingerprint' })).toBe('mismatch');
   });
 
   it('TC-FR17-06 Expiry/revocation disconnects: active stream terminated and new requests refused within 60 s at the publisher boundary', async () => {
@@ -183,8 +186,8 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     await until(() => p.m.checks.length >= 3); // the running stream keeps being asked about
     p.m.entitled.delete('token-A'); // revoked (or expired) at the marketplace
     const events = await reading;
-    expect(events.map((e) => e.event)).toEqual(['batch', 'end']);
-    expect(JSON.parse(events[1].data)).toEqual({ reason: 'not_entitled' });
+    expect(events.map((e) => e.event)).toEqual(['manifest', 'record', 'record', 'end']);
+    expect(JSON.parse(events.at(-1)!.data)).toEqual({ reason: 'not_entitled' });
     expect(p.stream.subscribers()).toBe(0); // nothing more can reach the old connection
     expect((await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'))).status).toBe(403); // and a new one is refused
     // In a deployment the interval can be shortened but never set above 30 s, so the cut-off is within 60 s.
@@ -212,7 +215,7 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     const tls = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'X-Forwarded-Proto': 'https' }));
     expect([tls.status, tls.headers.get('content-type')]).toEqual([200, 'text/event-stream; charset=utf-8']);
     p.stream.push(batch(2));
-    expect((await readEvents(tls, (e) => e.length === 1)).map((e) => e.id)).toEqual(['2']);
+    expect(withIds(await readEvents(tls, (e) => withIds(e).length === 1)).map((e) => e.id)).toEqual(['2']);
   });
 
   it('TC-FR17-08 Reconnect after seller blip: reconnects with same credentials; gap visible', async () => {
@@ -220,17 +223,33 @@ describe('FR-17 stream delivery at the publisher boundary', () => {
     const res = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'));
     p.stream.push(batch(1));
     p.stream.push(batch(2));
-    const seen = await readEvents(res, (e) => e.length === 2); // then the connection is lost
+    const seen = withIds(await readEvents(res, (e) => withIds(e).length === 2)); // then the connection is lost
     // While the buyer is away, more batches are produced; the service holds only the last three.
     for (const n of [3, 4, 5, 6, 7]) p.stream.push(batch(n));
     const again = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': seen.at(-1)!.id! }));
     expect(again.status).toBe(200); // same credential
-    const events = await readEvents(again, (e) => e.length === 4);
-    expect(events.map((e) => [e.event, e.id])).toEqual([['gap', null], ['batch', '5'], ['batch', '6'], ['batch', '7']]);
+    const events = await readEvents(again, (e) => withIds(e).length === 3);
+    expect(events[0]).toMatchObject({ event: 'gap', id: null });
     expect(JSON.parse(events[0].data)).toEqual({ missingFrom: 3, missingTo: 4 }); // the buyer is told what is missing
+    // What was missed comes as a replay (rules §6), with its proof manifests.
+    expect(batchesOf(events).map((b) => [b.id, b.replay])).toEqual([['5', true], ['6', true], ['7', true]]);
     // Nothing lost: a reconnect with everything still held shows no gap.
     const near = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': '6' }));
-    expect((await readEvents(near, (e) => e.length === 1)).map((e) => [e.event, e.id])).toEqual([['batch', '7']]);
+    expect(batchesOf(await readEvents(near, (e) => withIds(e).length === 1)).map((b) => b.id)).toEqual(['7']);
+  });
+
+  // The marketplace's rules §6: a reconnect may replay up to 10 minutes; older batches count as missing.
+  it('own (rules §6) a reconnect replays only the last 10 minutes; what is older is reported as a gap; live batches are not marked as replay', async () => {
+    const p = await publisher();
+    clock.now = new Date('2026-11-16T12:14:30Z'); // batches 1-3 ended more than 10 minutes ago
+    const live = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A'));
+    for (const n of [1, 2, 3, 4, 5]) p.stream.push(batch(n));
+    expect(batchesOf(await readEvents(live, (e) => withIds(e).length === 5)).every((b) => !b.replay)).toBe(true);
+    const back = await fetch(`${p.origin}/streams/L-STREAM`, as('token-A', { 'Last-Event-ID': '1' }));
+    const events = await readEvents(back, (e) => withIds(e).length === 2);
+    expect(JSON.parse(events[0].data)).toEqual({ missingFrom: 2, missingTo: 3 });
+    expect(batchesOf(events).map((b) => [b.id, b.replay])).toEqual([['4', true], ['5', true]]);
+    clock.now = new Date('2026-11-16T12:09:00Z');
   });
 });
 

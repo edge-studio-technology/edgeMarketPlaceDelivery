@@ -7,7 +7,7 @@ import { runAgent } from '../src/agent.js';
 import { createPublisher } from '../src/publisher.js';
 import { createRelay } from '../src/relay.js';
 import { memorySource, type Batch } from '../src/stream.js';
-import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread } from './helpers.js';
+import { fakeMarketplace, readEvents, serve, until, fetch, cancelUnread, withIds } from './helpers.js';
 
 // The relay path for sellers behind NAT (Decision D-01, X-01 #1350): the seller's machine connects OUT to the
 // relay; buyers connect to the relay; data passes through the relay's memory only. Local runs over real
@@ -19,7 +19,7 @@ const cleanup: (() => unknown)[] = [];
 afterEach(async () => { await cancelUnread(); for (const c of cleanup.splice(0).reverse()) await c(); });
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const as = (token: string, extra: Record<string, string> = {}) => ({ headers: { Authorization: `Bearer ${token}`, ...extra } });
-const batch = (n: number): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ n }] });
+const batch = (n: number): Batch => ({ batchId: n, from: 'a', to: 'b', records: [{ record_id: `r${n}`, timestamp_utc: '2026-11-16T12:00:00Z', n }] });
 const SECRET = 'publisher-pa-relay-secret';
 
 // A seller (publisher service, reachable only locally) + its agent + the relay, sharing one stand-in marketplace.
@@ -49,7 +49,7 @@ describe('X-01 #1350 relay for publishers behind NAT', () => {
     expect([res.status, sha256(new Uint8Array(await res.arrayBuffer()))]).toEqual([200, sha256(bytes)]);
     const live = await fetch(`${s.pub.origin}/streams/L-STREAM`, as('token-A'));
     s.stream.push(batch(1));
-    expect((await readEvents(live, (e) => e.length === 1)).map((e) => e.id)).toEqual(['1']);
+    expect(withIds(await readEvents(live, (e) => withIds(e).length === 1)).map((e) => e.id)).toEqual(['1']);
     expect(s.relayApp.stats().jobs).toBe(0); // the relay was not involved
   });
 
@@ -181,7 +181,7 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
     await until(() => s.m.checks.length >= 4);
     s.m.entitled.delete('token-A');
     const events = await reading;
-    expect(events[0]).toMatchObject({ event: 'batch', id: '1' });
+    expect(withIds(events)[0]).toMatchObject({ event: 'record', id: '1' });
     expect([events.at(-1)!.event, JSON.parse(events.at(-1)!.data)]).toEqual(['end', { reason: 'not_entitled' }]); // told why, not just cut
     expect((await fetch(s.via('/streams/L-STREAM'), as('token-A'))).status).toBe(403);
     await until(() => s.relayApp.stats().open === 0);
@@ -202,7 +202,7 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
     // 20 stream connections (10 direct, 10 relayed) are opened first and stay open during the downloads.
     const streams = await Promise.all(Array.from({ length: 20 }, (_, i) => fetch(`${base(i % 2 ? 'relayed' : 'direct')}/streams/L-STREAM`, as(`sub-${i + 1}`))));
     expect(streams.map((r) => r.status)).toEqual(Array(20).fill(200));
-    const reads = streams.map((r) => readEvents(r, (e) => e.length === 2, 5000));
+    const reads = streams.map((r) => readEvents(r, (e) => withIds(e).length === 2, 5000));
     // 5 simultaneous downloads on each path.
     const downloads = await Promise.all((['direct', 'relayed'] as const).flatMap((path) => [1, 2, 3, 4, 5].map(async (i) => {
       const res = await fetch(`${base(path)}/files/L${i}`, as(`buyer-${i}`));
@@ -213,7 +213,7 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
     s.stream.push(batch(1));
     s.stream.push(batch(2));
     (await Promise.all(reads)).forEach((events, i) => {
-      results[`${i % 2 ? 'relayed' : 'direct'} stream`][events.map((e) => e.id).join() === '1,2' ? 'ok' : 'wrong']++;
+      results[`${i % 2 ? 'relayed' : 'direct'} stream`][withIds(events).map((e) => e.id).join() === '1,2' ? 'ok' : 'wrong']++;
     });
     expect(results).toEqual({ 'direct file': { ok: 5, wrong: 0 }, 'relayed file': { ok: 5, wrong: 0 }, 'direct stream': { ok: 10, wrong: 0 }, 'relayed stream': { ok: 10, wrong: 0 } });
     // No cross-buyer data: a buyer's credential does not open another buyer's file, on either path.
