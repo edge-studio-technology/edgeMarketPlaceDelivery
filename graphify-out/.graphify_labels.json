@@ -1,14 +1,14 @@
 {
   "0": "publisher-main.ts",
-  "1": "relay.ts",
+  "1": "publisher.ts",
   "2": "package.json",
   "3": "devDependencies",
   "4": "compilerOptions",
   "5": "tsconfig.build.json",
-  "6": "relay-main.ts",
+  "6": "publisher.test.ts",
   "7": "vitest.config.ts",
   "8": "review.test.ts",
-  "9": "publisher.test.ts",
+  "9": "relay.ts",
   "10": "Edge Studio Data Marketplace: delivery",
   "11": "CLAUDE.md"
 }
