@@ -1,3 +1,5 @@
+Read docs/HANDOVER.md first.
+
 This repository is the delivery half of Edge Studio Data Marketplace V1 (publisher delivery service and relay).
 The rules for the whole build are in the marketplace repository: `../marketplace/CLAUDE.md` (SDD + TDD, OpenProject
 is the specification, test names carry the case ID, ticket status principle, push after every commit, plain-words
