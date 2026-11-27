@@ -2,5 +2,8 @@
 node_modules
 dist
 coverage
-.env
+.env*
+delivery-config.local.json
+publisher-cas.pem
+.source-commit
 *.log
