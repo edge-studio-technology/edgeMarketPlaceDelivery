@@ -19,7 +19,9 @@ for (const [id, secret] of Object.entries(publishers)) {
   if (typeof secret !== 'string' || secret.length < 32) throw new Error(`Configuration: the relay secret of publisher ${id} must be at least 32 characters`);
 }
 const port = Number(process.env.PORT ?? 8444);
-const host = '127.0.0.1';
+// Containers set HOST=0.0.0.0 so their TLS proxy can reach this process. A direct source run keeps the safer
+// loopback default described above.
+const host = process.env.HOST?.trim() || '127.0.0.1';
 const server = createRelay({ marketplace: marketplaceClient(marketplaceUrl), publishers }).listen(port, host, () => console.log(`Relay on ${host}:${port}; ${Object.keys(publishers).length} publisher(s) known`));
 // Node ends any request that takes longer than five minutes to arrive. A seller's upload of a stream or a slow
 // file legitimately takes longer; the relay's own idle limit (no data for 60 s) is the bound instead.

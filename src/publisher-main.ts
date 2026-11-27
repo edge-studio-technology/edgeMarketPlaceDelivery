@@ -36,7 +36,9 @@ for (const [listingId, f] of Object.entries(files)) {
 }
 
 const port = Number(process.env.PORT ?? 8443);
-const host = '127.0.0.1';
+// Containers set HOST=0.0.0.0 so their TLS proxy can reach this process. A direct source run keeps the safer
+// loopback default described above.
+const host = process.env.HOST?.trim() || '127.0.0.1';
 // Known only to this process: lets the delivery service recognise its own relay agent.
 const relaySecret = randomBytes(32).toString('hex');
 // FR-17: each stream listing delivers its Edge Studio source's readings, polled from Edge Studio (src/feed.ts).
