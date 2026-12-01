@@ -26,3 +26,7 @@ docker compose --env-file .env.publisher -f compose.publisher.yaml logs --tail 1
 After Edge Studio has pushed a source to the marketplace, add its id to `sources`. For a stream listing, map its
 listing id to that source id in `streams`. For a file listing, add its path and SHA3-256 fingerprint under `files`.
 Restart the publisher after changing the configuration.
+
+Put the files for file listings in the folder named by `PUBLISHER_FILES_DIR` (default `./published-files`). The
+container sees only that folder, read-only at `/files`, so each `path` under `files` starts with `/files/`, for example
+`/files/readings.json`. Keep only files you mean to sell there.

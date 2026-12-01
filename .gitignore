@@ -7,3 +7,4 @@ test-results.json
 /.env.publisher
 /delivery-config.local.json
 /publisher-cas.pem
+/published-files/

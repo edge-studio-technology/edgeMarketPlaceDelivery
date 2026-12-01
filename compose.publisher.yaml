@@ -18,6 +18,7 @@ services:
     volumes:
       - ${DELIVERY_CONFIG_FILE:-./delivery-config.local.json}:/config/delivery-config.json:ro
       - ${PUBLISHER_CA_FILE:-./publisher-cas.pem}:/certs/publisher-cas.pem:ro
+      - ${PUBLISHER_FILES_DIR:-./published-files}:/files:ro
     restart: unless-stopped
     logging:
       driver: json-file
