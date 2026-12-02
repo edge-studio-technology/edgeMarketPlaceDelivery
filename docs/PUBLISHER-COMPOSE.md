@@ -5,8 +5,18 @@ Edge Studio HTTPS endpoint on the same Pi while keeping its own port bound to lo
 outbound relay connection; no publisher port is opened on the LAN.
 
 Copy `.env.publisher.example` to `.env.publisher` and `delivery-config.example.json` to the ignored
-`delivery-config.local.json`. Set the development machine and Pi addresses, use the same publisher id/relay secret as
-the central relay, and use the same delivery secret in Edge Studio's `MARKETPLACE_DELIVERY_SECRET` setting.
+`delivery-config.local.json`. Set the development machine and Pi addresses. Three values must match exactly on both
+sides, or buyers get `publisher_offline` and the listing never comes online:
+
+| Publisher (`.env.publisher`) | Must equal |
+|---|---|
+| `PUBLISHER_ID` | The marketplace seller id of this Edge Studio installation (the relay is addressed as `/p/<seller id>/…`) and the key of this publisher's entry in the relay's publisher list (`RELAY_PUBLISHERS` file) |
+| `RELAY_SECRET` | The value of that entry in the relay's publisher list |
+| `EDGE_STUDIO_DELIVERY_SECRET` | Edge Studio's `MARKETPLACE_DELIVERY_SECRET` setting |
+
+After starting, check `curl -fsS http://127.0.0.1:8443/health` on the Pi. With a relay configured it shows
+`"relay": "connected"`; `"refused"` means the relay rejected `PUBLISHER_ID` or `RELAY_SECRET`, and the publisher log
+says the same.
 
 `publisher-cas.pem` is an ignored test-only trust bundle containing:
 

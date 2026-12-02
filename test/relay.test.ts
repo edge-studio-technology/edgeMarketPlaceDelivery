@@ -223,3 +223,49 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
     }
   }, 30_000);
 });
+
+// Live finding 2026-12-02 (#1350): with a wrong relay secret the agent retried the 401 silently and the
+// publisher's health said "ok", so the seller could not see why buyers got "publisher_offline".
+describe('X-01 #1350 relay agent reports its connection state', () => {
+  it('reports "refused" once when the relay rejects its secret, then "connected" after a working start', async () => {
+    const s = await setup({}, { startAgent: false });
+    const states: string[] = [];
+    const wrong = new AbortController();
+    cleanup.push(() => wrong.abort());
+    void runAgent({ relayUrl: s.relay.origin, publisherId: 'PA', secret: 'not-the-relay-secret', localOrigin: s.pub.origin, signal: wrong.signal, onState: (st) => states.push(st) });
+    await until(() => states.length > 0);
+    await new Promise((r) => setTimeout(r, 1200)); // at least one retry: it must not report "refused" again
+    wrong.abort();
+    expect(states).toEqual(['refused']);
+    expect(s.relayApp.online('PA')).toBe(false);
+
+    const ok: string[] = [];
+    const right = new AbortController();
+    cleanup.push(() => right.abort());
+    void runAgent({ relayUrl: s.relay.origin, publisherId: 'PA', secret: SECRET, localOrigin: s.pub.origin, signal: right.signal, onState: (st) => ok.push(st) });
+    await until(() => ok.length > 0);
+    expect(ok).toEqual(['connected']);
+  });
+
+  it('reports "unreachable" when the relay cannot be reached', async () => {
+    const states: string[] = [];
+    const stop = new AbortController();
+    cleanup.push(() => stop.abort());
+    void runAgent({ relayUrl: 'http://127.0.0.1:9', publisherId: 'PA', secret: SECRET, localOrigin: 'http://127.0.0.1:9', signal: stop.signal, onState: (st) => states.push(st) });
+    await until(() => states.length > 0);
+    expect(states).toEqual(['unreachable']);
+  });
+
+  it('the publisher health shows the relay state next to its own status', async () => {
+    const m = fakeMarketplace();
+    let relay = 'refused';
+    const pub = await serve(createPublisher({ marketplace: m.api, file: () => null, stream: () => null, relayState: () => relay }));
+    cleanup.push(pub.close);
+    expect(await (await fetch(`${pub.origin}/health`)).json()).toEqual({ status: 'ok', relay: 'refused' });
+    relay = 'connected';
+    expect(await (await fetch(`${pub.origin}/health`)).json()).toEqual({ status: 'ok', relay: 'connected' });
+    const plain = await serve(createPublisher({ marketplace: m.api, file: () => null, stream: () => null }));
+    cleanup.push(plain.close);
+    expect(await (await fetch(`${plain.origin}/health`)).json()).toEqual({ status: 'ok' }); // no relay path configured
+  });
+});

@@ -47,13 +47,21 @@ if (Object.keys(streamConfig).length && !process.env.EDGE_STUDIO_URL) throw new 
 // One stream and one feed per source, shared by its listings; feeds: when each source's last reading arrived.
 const { streams, feeds } = wireStreams(streamConfig, (sourceId, stream) =>
   startFeed({ edgeStudioUrl: process.env.EDGE_STUDIO_URL!.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sourceId, stream }));
-const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, file: (id) => (Object.hasOwn(files, id) ? files[id] : null), stream: (id) => streams.get(id) ?? null });
+// The relay agent's last state, for /health. "starting" until its first poll answers.
+let relayState = 'starting';
+const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, relayState: process.env.RELAY_URL ? () => relayState : undefined, file: (id) => (Object.hasOwn(files, id) ? files[id] : null), stream: (id) => streams.get(id) ?? null });
 app.listen(port, host, () => console.log(`Publisher delivery service on ${host}:${port}; ${Object.keys(files).length} file listing(s), ${streams.size} stream listing(s)`));
 
 if (process.env.RELAY_URL) {
   if (!process.env.RELAY_URL.startsWith('https://')) throw new Error('Configuration: RELAY_URL must be https');
-  void runAgent({ relayUrl: process.env.RELAY_URL.replace(/\/$/, ''), publisherId: need('PUBLISHER_ID'), secret: need('RELAY_SECRET'), localOrigin: `http://127.0.0.1:${port}`, localSecret: relaySecret });
-  console.log('Relay agent connected out to the relay');
+  const messages = {
+    connected: 'Relay agent: connected to the relay',
+    refused: 'Relay agent: the relay refused this publisher. PUBLISHER_ID must equal the marketplace seller id and RELAY_SECRET must match the relay\'s publisher list',
+    unreachable: 'Relay agent: cannot reach the relay; retrying',
+  };
+  void runAgent({ relayUrl: process.env.RELAY_URL.replace(/\/$/, ''), publisherId: need('PUBLISHER_ID'), secret: need('RELAY_SECRET'), localOrigin: `http://127.0.0.1:${port}`, localSecret: relaySecret,
+    onState: (state) => { relayState = state; (state === 'connected' ? console.log : console.warn)(messages[state]); } });
+  console.log('Relay agent started');
 }
 
 if (!process.env.EDGE_STUDIO_URL && process.env.PUBLIC_URL) console.warn('PUBLIC_URL is set but EDGE_STUDIO_URL is not: the address is never registered, and the marketplace shows this seller offline');

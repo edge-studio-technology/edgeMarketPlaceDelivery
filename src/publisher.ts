@@ -35,6 +35,7 @@ export interface PublisherDeps {
   // Shared with this seller's relay agent (src/agent.ts): marks a request as coming through the relay and
   // authorises the agent's "the buyer got it" confirmation. Absent: no relay path.
   relaySecret?: string;
+  relayState?: () => string; // the relay agent's last state, shown on /health; absent when there is no relay path
 }
 
 // Why a file cannot be offered, or null. Checked when a seller configures a file and again before serving.
@@ -53,7 +54,7 @@ export function createPublisher(deps: PublisherDeps) {
   const recheckMs = recheckInterval(deps.recheckMs);
   const maxStreams = deps.maxStreamsPerCredential ?? 3;
 
-  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/health', (_req, res) => res.json({ status: 'ok', ...(deps.relayState && { relay: deps.relayState() }) }));
 
   // Nothing below is served over plain HTTP.
   app.use((req, res, next) => {
