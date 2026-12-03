@@ -15,10 +15,13 @@ services:
       PUBLISHER_ID: ${PUBLISHER_ID:?Set PUBLISHER_ID}
       RELAY_SECRET: ${RELAY_SECRET:?Set RELAY_SECRET}
       NODE_EXTRA_CA_CERTS: /certs/publisher-cas.pem
+      QUEST_DELIVERIES_DIR: /quest-deliveries
     volumes:
       - ${DELIVERY_CONFIG_FILE:-./delivery-config.local.json}:/config/delivery-config.json:ro
       - ${PUBLISHER_CA_FILE:-./publisher-cas.pem}:/certs/publisher-cas.pem:ro
       - ${PUBLISHER_FILES_DIR:-./published-files}:/files:ro
+      # Edge Studio's accepted quest deliveries and their index (read-only; see docs/PUBLISHER-COMPOSE.md).
+      - ${EDGE_STUDIO_DELIVERIES_DIR:-/opt/edge-studio/data/marketplace-deliveries}:/quest-deliveries:ro
     restart: unless-stopped
     logging:
       driver: json-file

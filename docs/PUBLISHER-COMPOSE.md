@@ -40,3 +40,8 @@ Restart the publisher after changing the configuration.
 Put the files for file listings in the folder named by `PUBLISHER_FILES_DIR` (default `./published-files`). The
 container sees only that folder, read-only at `/files`, so each `path` under `files` starts with `/files/`, for example
 `/files/readings.json`. Keep only files you mean to sell there.
+
+Accepted quest deliveries need no configuration here. Edge Studio keeps each delivery and an index,
+`quest-deliveries.json`, in `/opt/edge-studio/data/marketplace-deliveries`; the publisher mounts that folder read-only
+(`EDGE_STUDIO_DELIVERIES_DIR` if Edge Studio's data is elsewhere) and serves an entry `quest-<submission id>` as soon
+as Edge Studio records it, without a restart.

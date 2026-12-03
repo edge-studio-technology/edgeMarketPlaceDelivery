@@ -22,6 +22,7 @@ import { marketplaceClient } from './marketplace.js';
 import { createPublisher, fileProblem, type PublishedFile } from './publisher.js';
 import { startReporting } from './report.js';
 import { startFeed, wireStreams } from './feed.js';
+import { questDeliveryFile } from './quest-deliveries.js';
 
 const need = (key: string) => process.env[key]?.trim() || (() => { throw new Error(`Configuration: ${key} is required`); })();
 const marketplaceUrl = need('MARKETPLACE_URL');
@@ -47,9 +48,11 @@ if (Object.keys(streamConfig).length && !process.env.EDGE_STUDIO_URL) throw new 
 // One stream and one feed per source, shared by its listings; feeds: when each source's last reading arrived.
 const { streams, feeds } = wireStreams(streamConfig, (sourceId, stream) =>
   startFeed({ edgeStudioUrl: process.env.EDGE_STUDIO_URL!.trim(), secret: need('EDGE_STUDIO_DELIVERY_SECRET'), sourceId, stream }));
+// Edge Studio's folder of accepted quest deliveries, mounted read-only (src/quest-deliveries.ts); optional.
+const questDir = process.env.QUEST_DELIVERIES_DIR?.trim() || null;
 // The relay agent's last state, for /health. "starting" until its first poll answers.
 let relayState = 'starting';
-const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, relayState: process.env.RELAY_URL ? () => relayState : undefined, file: (id) => (Object.hasOwn(files, id) ? files[id] : null), stream: (id) => streams.get(id) ?? null });
+const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, relayState: process.env.RELAY_URL ? () => relayState : undefined, file: (id) => (Object.hasOwn(files, id) ? files[id] : questDir ? questDeliveryFile(questDir, id) : null), stream: (id) => streams.get(id) ?? null });
 app.listen(port, host, () => console.log(`Publisher delivery service on ${host}:${port}; ${Object.keys(files).length} file listing(s), ${streams.size} stream listing(s)`));
 
 if (process.env.RELAY_URL) {
