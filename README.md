@@ -31,5 +31,6 @@ npm test
 The specification is OpenProject (project integritas-team, query 306). Test names start with the case ID they
 prove (for example `TC-FR16-07`). Process rules are in the marketplace repository's `CLAUDE.md`.
 
-For a Raspberry Pi deployment beside an existing Edge Studio installation, see
+Edge Studio installs the publisher itself (Edge Studio ADR 0046). To run it on its own, for development or without
+Edge Studio, see
 [`docs/PUBLISHER-COMPOSE.md`](docs/PUBLISHER-COMPOSE.md).

@@ -1,8 +1,15 @@
-# Publisher service beside Edge Studio
+# Standalone publisher
 
-Run this Compose file on the seller's Raspberry Pi. It uses host networking so the publisher can call the existing
-Edge Studio HTTPS endpoint on the same Pi while keeping its own port bound to loopback. Buyers reach it through the
-outbound relay connection; no publisher port is opened on the LAN.
+Edge Studio installs the publisher itself when the marketplace is configured (Edge Studio ADR 0046). That publisher
+runs in managed mode: it reads its relay credential, sources, stream listings and files from Edge Studio
+(`GET /api/marketplace/delivery/publisher-config`, refreshed every 60 seconds), and the marketplace issues the relay
+credential. Nothing in this guide is needed for it; check it with `docker compose ps publisher` in Edge Studio's
+install folder.
+
+This Compose file runs the publisher on its own, configured by hand: for development, and for sellers without Edge
+Studio. It uses host networking so the publisher can call Edge Studio's HTTPS endpoint on the same machine while
+keeping its own port bound to loopback. Buyers reach it through the outbound relay connection; no publisher port is
+opened on the LAN.
 
 Copy `.env.publisher.example` to `.env.publisher` and `delivery-config.example.json` to the ignored
 `delivery-config.local.json`. Set the development machine and Pi addresses. Three values must match exactly on both
@@ -10,9 +17,15 @@ sides, or buyers get `publisher_offline` and the listing never comes online:
 
 | Publisher (`.env.publisher`) | Must equal |
 |---|---|
-| `PUBLISHER_ID` | The marketplace seller id of this Edge Studio installation (the relay is addressed as `/p/<seller id>/…`) and the key of this publisher's entry in the relay's publisher list (`RELAY_PUBLISHERS` file) |
-| `RELAY_SECRET` | The value of that entry in the relay's publisher list |
+| `PUBLISHER_ID` | The marketplace seller id of the installation (the relay is addressed as `/p/<seller id>/…`): the `publisherId` of its relay credential |
+| `RELAY_SECRET` | The `secret` of that relay credential |
 | `EDGE_STUDIO_DELIVERY_SECRET` | Edge Studio's `MARKETPLACE_DELIVERY_SECRET` setting |
+
+The relay checks `PUBLISHER_ID` and `RELAY_SECRET` with the marketplace (`RELAY_SERVICE_TOKEN`), which issues them to
+an installation key's owner: `POST /api/integration/relay-credential` with `Authorization: Bearer <installation key>`,
+`X-Edge-Studio-User` and `X-Edge-Studio-Role: owner`. A new credential replaces the old one, including that of an Edge
+Studio publisher using the same key. A relay started with a publisher list (`RELAY_PUBLISHERS`) accepts the listed
+publishers by their list entry instead.
 
 After starting, check `curl -fsS http://127.0.0.1:8443/health` on the Pi. With a relay configured it shows
 `"relay": "connected"`; `"refused"` means the relay rejected `PUBLISHER_ID` or `RELAY_SECRET`, and the publisher log
