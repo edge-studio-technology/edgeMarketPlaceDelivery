@@ -23,7 +23,9 @@ const MAX_RELAY_BUFFER = 8 * 1024 * 1024; // rules §6: in-memory buffer per con
 
 export interface RelayDeps {
   marketplace: Pick<Marketplace, 'check'>;
-  publishers: Record<string, string>; // publisher (seller) id -> the secret its agent presents
+  publishers?: Record<string, string>; // publisher (seller) id -> the secret its agent presents (hand-kept list)
+  // Edge Studio ADR 0046: asks the marketplace instead (src/relay-auth.ts). Tried when the list does not know the id.
+  checkPublisher?: (publisherId: string, secret: string) => Promise<boolean>;
   pollMs?: number; // how long an agent's poll waits for work before it is answered empty (default 10 s)
   jobTimeoutMs?: number; // how long a buyer waits for the seller to start answering (default 30 s)
   recheckMs?: number; // how often a relayed stream's entitlement is asked about again; at most 30 s
@@ -76,11 +78,16 @@ export function createRelay(deps: RelayDeps) {
   // ---- Seller's agent. It proves who it is with the publisher's secret (compared in constant time).
   const agentOnly: express.RequestHandler = (req, res, next) => {
     const id = String(req.headers['x-publisher'] ?? '');
-    const given = Buffer.from(/^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '');
-    const expected = Buffer.from(Object.hasOwn(deps.publishers, id) && typeof deps.publishers[id] === 'string' ? deps.publishers[id] : '');
-    if (!expected.length || given.length !== expected.length || !timingSafeEqual(given, expected)) return res.status(401).json({ error: 'unauthorised' });
-    res.locals.publisherId = id;
-    next();
+    const secret = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '';
+    const listed = deps.publishers && Object.hasOwn(deps.publishers, id) && typeof deps.publishers[id] === 'string' ? deps.publishers[id] : null;
+    const accept = () => { res.locals.publisherId = id; next(); };
+    if (listed !== null) {
+      const given = Buffer.from(secret), expected = Buffer.from(listed);
+      return expected.length && given.length === expected.length && timingSafeEqual(given, expected) ? accept() : res.status(401).json({ error: 'unauthorised' });
+    }
+    if (!deps.checkPublisher || !id || !secret) return res.status(401).json({ error: 'unauthorised' });
+    // The marketplace decides. If it cannot be asked, the agent is told to retry (503), not that it is refused.
+    deps.checkPublisher(id, secret).then((ok) => (ok ? accept() : res.status(401).json({ error: 'unauthorised' })), () => res.status(503).json({ error: 'cannot_check_publisher' }));
   };
   const describe = (job: Job) => ({ id: job.id, path: job.path, token: job.token, headers: job.headers });
 

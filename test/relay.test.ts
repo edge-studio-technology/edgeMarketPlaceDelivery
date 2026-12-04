@@ -269,3 +269,20 @@ describe('X-01 #1350 relay agent reports its connection state', () => {
     expect(await (await fetch(`${plain.origin}/health`)).json()).toEqual({ status: 'ok' }); // no relay path configured
   });
 });
+
+// Edge Studio ADR 0046: the relay can check publishers through a function (the marketplace) instead of a fixed list.
+describe('X-01 #1350 relay with checked publisher credentials', () => {
+  it('accepts an agent whose credential the check confirms, refuses others, and answers 503 when the check fails', async () => {
+    const m = fakeMarketplace();
+    let fail = false;
+    const relayApp = createRelay({ marketplace: m.api, checkPublisher: async (id, secret) => { if (fail) throw new Error('marketplace down'); return id === 'PA' && secret === SECRET; }, pollMs: 200 });
+    const relay = await serve(relayApp);
+    cleanup.push(relay.close);
+    const poll = (id: string, secret: string) => fetch(`${relay.origin}/agent/poll`, { headers: { Authorization: `Bearer ${secret}`, 'X-Publisher': id } });
+    expect((await poll('PA', SECRET)).status).toBe(204);
+    expect((await poll('PA', 'wrong-secret-wrong-secret-wrong')).status).toBe(401);
+    expect((await poll('PB', SECRET)).status).toBe(401);
+    fail = true;
+    expect((await poll('PA', SECRET)).status).toBe(503);
+  });
+});
