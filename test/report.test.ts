@@ -93,3 +93,19 @@ describe('Reporting to the marketplace through Edge Studio (#1346, #1348)', () =
     for (const sources of ['SRC-1', [1], [''], null]) expect(() => startReporting({ ...base, sources: sources as never }), JSON.stringify(sources)).toThrow(/sources/);
   });
 });
+
+// Edge Studio ADR 0046: managed by Edge Studio, the sources can change while the service runs.
+describe('Reporting sources that change (ADR 0046)', () => {
+  it('reads the source list on every beat, so a source added later is reported without a restart', async () => {
+    const es = await fakeEdgeStudio();
+    const stop = new AbortController();
+    let sources = ['SRC-1'];
+    startReporting({ edgeStudioUrl: es.origin, secret: 's', sources: () => sources, publicUrl: null, intervalMs: 20, signal: stop.signal });
+    await until(() => es.calls.some((c) => c.path.endsWith('/SRC-1/heartbeat')));
+    sources = ['SRC-1', 'SRC-2'];
+    await until(() => es.calls.some((c) => c.path.endsWith('/SRC-2/heartbeat')));
+    stop.abort();
+    expect(es.calls.some((c) => c.path.endsWith('/SRC-2/heartbeat'))).toBe(true);
+    await es.close();
+  });
+});
