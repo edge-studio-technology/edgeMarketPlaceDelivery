@@ -286,3 +286,25 @@ describe('X-01 #1350 relay with checked publisher credentials', () => {
     expect((await poll('PA', SECRET)).status).toBe(503);
   });
 });
+
+describe('A21 a bought file is saved under the name in the buyer\'s link', () => {
+  it('names the download on the direct path and through the relay, and drops a name that is not safe', async () => {
+    const file = join(dir, 'named.bin'); writeFileSync(file, randomBytes(1_000));
+    const s = await setup({ 'L-FILE': file });
+    const named = '?name=Home%20data%20reading.json';
+    const direct = await fetch(`${s.pub.origin}/files/L-FILE${named}`, as('token-A'));
+    expect([direct.status, direct.headers.get('content-disposition')]).toEqual([200, 'attachment; filename="Home data reading.json"']);
+    await direct.arrayBuffer();
+    const relayed = await fetch(s.via(`/files/L-FILE${named}`), as('token-A'));
+    expect([relayed.status, relayed.headers.get('content-disposition')]).toEqual([200, 'attachment; filename="Home data reading.json"']);
+    await relayed.arrayBuffer();
+    // Quotes, slashes, line breaks or a leading dot never reach the header: the file is still saved, unnamed.
+    for (const bad of ['a%22b.csv', '..%2Fx.csv', 'x%0D%0ASet-Cookie%3A%20a.csv', '.hidden', 'x'.repeat(101)]) {
+      for (const url of [`${s.pub.origin}/files/L-FILE?name=${bad}`, s.via(`/files/L-FILE?name=${bad}`)]) {
+        const res = await fetch(url, as('token-A'));
+        expect([res.status, res.headers.get('content-disposition')], `${url}`).toEqual([200, 'attachment']);
+        await res.arrayBuffer();
+      }
+    }
+  });
+});

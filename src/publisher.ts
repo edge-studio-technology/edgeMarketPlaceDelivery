@@ -14,7 +14,7 @@
 
 import { createReadStream, statSync } from 'node:fs';
 import express from 'express';
-import { deliveryGuard, recheckInterval, type GuardedRequest, type Marketplace } from './guard.js';
+import { attachmentFor, deliveryGuard, recheckInterval, type GuardedRequest, type Marketplace } from './guard.js';
 import { manifestOf, recordLines, type StreamSource } from './stream.js';
 
 export const MAX_FILE_BYTES = 100 * 1024 * 1024; // approved limit: 100 MB per file (TC-FR16-08)
@@ -135,7 +135,7 @@ export function createPublisher(deps: PublisherDeps) {
     const expected = end - start + 1;
     res.set({
       'Content-Type': 'application/octet-stream', 'Content-Length': String(expected), 'Accept-Ranges': 'bytes',
-      'Content-Disposition': 'attachment', // a file is saved, never shown as a page
+      'Content-Disposition': attachmentFor(req.query.name), // a file is saved, never shown as a page
       'X-Content-SHA3-256': file.fingerprint, // the attested fingerprint of the whole file, so the buyer can verify it
     });
     // HEAD asks for the headers only (link previewers and mail scanners do this): nothing is delivered.

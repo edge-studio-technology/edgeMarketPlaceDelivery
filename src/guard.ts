@@ -47,3 +47,10 @@ export function deliveryGuard(opts: { marketplace: Pick<Marketplace, 'check'>; l
     );
   };
 }
+
+// A21: a file is saved under the name in the buyer's own link (?name=, set by the marketplace from the listing).
+// Only plain characters are accepted, so nothing can break out of the header; anything else saves the file unnamed.
+const SAFE_NAME = /^[A-Za-z0-9_()][A-Za-z0-9 _().-]{0,99}$/;
+export function attachmentFor(name: unknown): string {
+  return typeof name === 'string' && SAFE_NAME.test(name) ? `attachment; filename="${name}"` : 'attachment';
+}
