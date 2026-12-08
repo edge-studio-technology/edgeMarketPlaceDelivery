@@ -66,3 +66,22 @@ describe('ADR 0046 publisher configuration from Edge Studio', () => {
     expect(state.relays).toEqual([null]);
   });
 });
+
+describe('Edge Studio connected in the app: the marketplace address comes from Edge Studio', () => {
+  it('takes an https address from the configuration, follows a change, and has none while Edge Studio is not connected', async () => {
+    const { state, managed } = setup({ relay: null, sources: [], streams: {}, files: {} });
+    await managed.refresh();
+    expect(managed.marketplaceUrl()).toBeNull(); // an Edge Studio that is not connected names no marketplace
+    state.config = { relay: null, sources: [], streams: {}, files: {}, marketplaceUrl: 'https://market.test' };
+    await managed.refresh();
+    expect(managed.marketplaceUrl()).toBe('https://market.test');
+    state.config = { relay: null, sources: [], streams: {}, files: {}, marketplaceUrl: 'http://market.test' };
+    await managed.refresh();
+    expect(managed.marketplaceUrl()).toBeNull(); // never plain http
+    state.config = { relay: null, sources: [], streams: {}, files: {}, marketplaceUrl: 'https://market.test' };
+    await managed.refresh();
+    state.config = new Error('Edge Studio restarting');
+    await expect(managed.refresh()).rejects.toThrow();
+    expect(managed.marketplaceUrl()).toBe('https://market.test'); // the last configuration stays in force
+  });
+});

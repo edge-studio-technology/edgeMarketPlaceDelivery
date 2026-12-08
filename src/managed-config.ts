@@ -12,6 +12,8 @@ export interface ManagedConfig {
   sources: string[];
   streams: Record<string, string>; // listing id -> Edge Studio source id
   files: Record<string, PublishedFile>; // listing id -> file kept by Edge Studio
+  // The marketplace Edge Studio is connected to; absent or null while it is not connected (set in Edge Studio's app).
+  marketplaceUrl?: string | null;
 }
 
 type Stream = ReturnType<typeof memorySource>;
@@ -29,6 +31,7 @@ export function managedDelivery(opts: {
   const listingSource = new Map<string, string>();
   const bySource = new Map<string, { stream: Stream; feed: Feed; stop: AbortController }>();
   let relayKey: string | undefined; // undefined until the first configuration
+  let marketplaceUrl: string | null = null;
 
   function apply(config: ManagedConfig) {
     // Files: only what can be served now. A missing file or a malformed fingerprint is skipped, never fatal.
@@ -39,6 +42,7 @@ export function managedDelivery(opts: {
       nextFiles[id] = { path: f.path, fingerprint: f.fingerprint };
     }
     files = nextFiles;
+    marketplaceUrl = typeof config.marketplaceUrl === 'string' && config.marketplaceUrl.startsWith('https://') ? config.marketplaceUrl : null;
     sources = (config.sources ?? []).filter((s) => typeof s === 'string' && s);
 
     // Streams: one feed per source, shared by its listings; a feed no listing needs any more is stopped.
@@ -66,6 +70,7 @@ export function managedDelivery(opts: {
     file: (id: string): PublishedFile | null => (Object.hasOwn(files, id) ? files[id] : null),
     stream: (id: string): StreamSource | null => { const s = listingSource.get(id); return s ? bySource.get(s)?.stream ?? null : null; },
     sources: () => sources,
+    marketplaceUrl: () => marketplaceUrl,
     lastDataAt: (sourceId: string) => bySource.get(sourceId)?.feed.lastDataAt() ?? null,
   };
 }

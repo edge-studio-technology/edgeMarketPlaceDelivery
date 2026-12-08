@@ -21,3 +21,18 @@ export function marketplaceClient(baseUrl: string, fetchImpl: typeof fetch = fet
     async reportError(token, reason) { await post('/api/delivery/errors', { token, reason }); },
   };
 }
+
+// The managed publisher's client: the address is the one Edge Studio names now (it can be connected, changed or
+// disconnected in Edge Studio while the publisher runs). Without one, every call fails, so the guard lets nobody in.
+export function marketplaceAt(baseUrl: () => string | null, fetchImpl: typeof fetch = fetch): Marketplace {
+  const current = () => {
+    const url = baseUrl();
+    if (!url) throw new Error('Edge Studio is not connected to a marketplace');
+    return marketplaceClient(url, fetchImpl);
+  };
+  return {
+    check: async (body) => current().check(body),
+    confirm: async (token) => current().confirm(token),
+    reportError: async (token, reason) => current().reportError(token, reason),
+  };
+}

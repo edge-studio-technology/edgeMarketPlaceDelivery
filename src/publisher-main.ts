@@ -1,6 +1,7 @@
 // Starts the publisher delivery service on the seller's machine:  npm run build && npm run start:publisher
 // Settings (environment):
-//   MARKETPLACE_URL   the marketplace, https
+//   MARKETPLACE_URL   the marketplace, https. Required for standalone use; when managed by Edge Studio, the marketplace
+//                     Edge Studio is connected to (set in its app) wins, and this is only the fallback
 //   DELIVERY_CONFIG   standalone use: path of a JSON file: { "sources": ["<Edge Studio source id>", ...],
 //                     "files": { "<listingId>": { "path": "...", "fingerprint": "<sha3-256 hex>" } },
 //                     "streams": { "<listingId>": "<Edge Studio source id>" } }
@@ -20,7 +21,8 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runAgent } from './agent.js';
-import { marketplaceClient } from './marketplace.js';
+import { marketplaceAt, marketplaceClient } from './marketplace.js';
+import type { Marketplace } from './guard.js';
 import { createPublisher, fileProblem, type PublishedFile } from './publisher.js';
 import { startReporting } from './report.js';
 import { startFeed, wireStreams } from './feed.js';
@@ -29,8 +31,8 @@ import { managedDelivery, type ManagedConfig } from './managed-config.js';
 import type { StreamSource } from './stream.js';
 
 const need = (key: string) => process.env[key]?.trim() || (() => { throw new Error(`Configuration: ${key} is required`); })();
-const marketplaceUrl = need('MARKETPLACE_URL');
-if (!marketplaceUrl.startsWith('https://')) throw new Error('Configuration: MARKETPLACE_URL must be https');
+const envMarketplaceUrl = process.env.MARKETPLACE_URL?.trim() || null;
+if (envMarketplaceUrl && !envMarketplaceUrl.startsWith('https://')) throw new Error('Configuration: MARKETPLACE_URL must be https');
 const edgeStudioUrl = process.env.EDGE_STUDIO_URL?.trim() || null;
 const configPath = process.env.DELIVERY_CONFIG?.trim() || null;
 if (!configPath && !edgeStudioUrl) throw new Error('Configuration: DELIVERY_CONFIG or EDGE_STUDIO_URL is required');
@@ -68,9 +70,11 @@ let file: (id: string) => PublishedFile | null;
 let stream: (id: string) => StreamSource | null;
 let sources: string[] | (() => string[]);
 let lastDataAt: (sourceId: string) => Date | null;
+let marketplace: Marketplace;
 
 if (configPath) {
   // Standalone: everything from DELIVERY_CONFIG and the environment.
+  marketplace = marketplaceClient(envMarketplaceUrl ?? need('MARKETPLACE_URL'));
   const config = JSON.parse(readFileSync(configPath, 'utf8')) as { files?: Record<string, PublishedFile>; sources?: string[]; streams?: Record<string, string> };
   const files = config.files ?? {};
   // A file that is missing or over 100 MB stops the start: better now than when a buyer has paid (TC-FR16-08).
@@ -104,6 +108,8 @@ if (configPath) {
   file = (id) => managed.file(id) ?? questFile(id);
   stream = managed.stream;
   sources = managed.sources;
+  // Until Edge Studio is connected (and with no fallback address), every access check fails, so nobody is served.
+  marketplace = marketplaceAt(() => managed.marketplaceUrl() ?? envMarketplaceUrl);
   lastDataAt = managed.lastDataAt;
   const refresh = () => managed.refresh().then(() => true, (e: Error) => { console.warn(`Publisher configuration: ${e.message}; keeping the last one`); return false; });
   void (async () => {
@@ -113,7 +119,7 @@ if (configPath) {
   })();
 }
 
-const app = createPublisher({ marketplace: marketplaceClient(marketplaceUrl), requireTls: true, relaySecret, relayState: () => relayState, file: (id) => file(id), stream: (id) => stream(id) });
+const app = createPublisher({ marketplace, requireTls: true, relaySecret, relayState: () => relayState, file: (id) => file(id), stream: (id) => stream(id) });
 app.listen(port, host, () => console.log(`Publisher delivery service on ${host}:${port}`));
 
 if (!edgeStudioUrl && process.env.PUBLIC_URL) console.warn('PUBLIC_URL is set but EDGE_STUDIO_URL is not: the address is never registered, and the marketplace shows this seller offline');
