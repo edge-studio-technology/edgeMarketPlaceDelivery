@@ -223,3 +223,88 @@ describe('FR-16 #945 / FR-17 #946 / FR-18 #942 through the relay', () => {
     }
   }, 30_000);
 });
+
+// Live finding 2026-12-02 (#1350): with a wrong relay secret the agent retried the 401 silently and the
+// publisher's health said "ok", so the seller could not see why buyers got "publisher_offline".
+describe('X-01 #1350 relay agent reports its connection state', () => {
+  it('reports "refused" once when the relay rejects its secret, then "connected" after a working start', async () => {
+    const s = await setup({}, { startAgent: false });
+    const states: string[] = [];
+    const wrong = new AbortController();
+    cleanup.push(() => wrong.abort());
+    void runAgent({ relayUrl: s.relay.origin, publisherId: 'PA', secret: 'not-the-relay-secret', localOrigin: s.pub.origin, signal: wrong.signal, onState: (st) => states.push(st) });
+    await until(() => states.length > 0);
+    await new Promise((r) => setTimeout(r, 1200)); // at least one retry: it must not report "refused" again
+    wrong.abort();
+    expect(states).toEqual(['refused']);
+    expect(s.relayApp.online('PA')).toBe(false);
+
+    const ok: string[] = [];
+    const right = new AbortController();
+    cleanup.push(() => right.abort());
+    void runAgent({ relayUrl: s.relay.origin, publisherId: 'PA', secret: SECRET, localOrigin: s.pub.origin, signal: right.signal, onState: (st) => ok.push(st) });
+    await until(() => ok.length > 0);
+    expect(ok).toEqual(['connected']);
+  });
+
+  it('reports "unreachable" when the relay cannot be reached', async () => {
+    const states: string[] = [];
+    const stop = new AbortController();
+    cleanup.push(() => stop.abort());
+    void runAgent({ relayUrl: 'http://127.0.0.1:9', publisherId: 'PA', secret: SECRET, localOrigin: 'http://127.0.0.1:9', signal: stop.signal, onState: (st) => states.push(st) });
+    await until(() => states.length > 0);
+    expect(states).toEqual(['unreachable']);
+  });
+
+  it('the publisher health shows the relay state next to its own status', async () => {
+    const m = fakeMarketplace();
+    let relay = 'refused';
+    const pub = await serve(createPublisher({ marketplace: m.api, file: () => null, stream: () => null, relayState: () => relay }));
+    cleanup.push(pub.close);
+    expect(await (await fetch(`${pub.origin}/health`)).json()).toEqual({ status: 'ok', relay: 'refused' });
+    relay = 'connected';
+    expect(await (await fetch(`${pub.origin}/health`)).json()).toEqual({ status: 'ok', relay: 'connected' });
+    const plain = await serve(createPublisher({ marketplace: m.api, file: () => null, stream: () => null }));
+    cleanup.push(plain.close);
+    expect(await (await fetch(`${plain.origin}/health`)).json()).toEqual({ status: 'ok' }); // no relay path configured
+  });
+});
+
+// Edge Studio ADR 0046: the relay can check publishers through a function (the marketplace) instead of a fixed list.
+describe('X-01 #1350 relay with checked publisher credentials', () => {
+  it('accepts an agent whose credential the check confirms, refuses others, and answers 503 when the check fails', async () => {
+    const m = fakeMarketplace();
+    let fail = false;
+    const relayApp = createRelay({ marketplace: m.api, checkPublisher: async (id, secret) => { if (fail) throw new Error('marketplace down'); return id === 'PA' && secret === SECRET; }, pollMs: 200 });
+    const relay = await serve(relayApp);
+    cleanup.push(relay.close);
+    const poll = (id: string, secret: string) => fetch(`${relay.origin}/agent/poll`, { headers: { Authorization: `Bearer ${secret}`, 'X-Publisher': id } });
+    expect((await poll('PA', SECRET)).status).toBe(204);
+    expect((await poll('PA', 'wrong-secret-wrong-secret-wrong')).status).toBe(401);
+    expect((await poll('PB', SECRET)).status).toBe(401);
+    fail = true;
+    expect((await poll('PA', SECRET)).status).toBe(503);
+  });
+});
+
+describe('A21 a bought file is saved under the name in the buyer\'s link', () => {
+  it('names the download on the direct path and through the relay, and drops a name that is not safe', async () => {
+    const file = join(dir, 'named.bin'); writeFileSync(file, randomBytes(1_000));
+    const s = await setup({ 'L-FILE': file });
+    const named = '?name=Home%20data%20reading.json';
+    const direct = await fetch(`${s.pub.origin}/files/L-FILE${named}`, as('token-A'));
+    expect([direct.status, direct.headers.get('content-disposition')]).toEqual([200, 'attachment; filename="Home data reading.json"']);
+    await direct.arrayBuffer();
+    const relayed = await fetch(s.via(`/files/L-FILE${named}`), as('token-A'));
+    expect([relayed.status, relayed.headers.get('content-disposition')]).toEqual([200, 'attachment; filename="Home data reading.json"']);
+    await relayed.arrayBuffer();
+    // Quotes, slashes, line breaks or a leading dot never reach the header: the file is still saved, unnamed.
+    for (const bad of ['a%22b.csv', '..%2Fx.csv', 'x%0D%0ASet-Cookie%3A%20a.csv', '.hidden', 'x'.repeat(101)]) {
+      for (const url of [`${s.pub.origin}/files/L-FILE?name=${bad}`, s.via(`/files/L-FILE?name=${bad}`)]) {
+        const res = await fetch(url, as('token-A'));
+        expect([res.status, res.headers.get('content-disposition')], `${url}`).toEqual([200, 'attachment']);
+        await res.arrayBuffer();
+      }
+    }
+  });
+});

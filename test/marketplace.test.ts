@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { marketplaceClient } from '../src/marketplace.js';
+import { marketplaceAt, marketplaceClient } from '../src/marketplace.js';
 
 // Own tests: what the client sends to the marketplace and how it reads the answers (fake transport).
 function fake(answer: (path: string) => { status?: number; json: object }) {
@@ -31,5 +31,23 @@ describe('marketplace client', () => {
       { url: 'https://market.test/api/delivery/confirm', body: { token: 't' } },
       { url: 'https://market.test/api/delivery/errors', body: { token: 't', reason: 'interrupted' } },
     ]);
+  });
+});
+
+describe('marketplace client whose address Edge Studio gives (managed publisher)', () => {
+  it('uses the current address for every call, and lets nobody in while there is none', async () => {
+    let address: string | null = null;
+    const calls: string[] = [];
+    const fetchImpl = (async (url: string) => { calls.push(url); return { ok: true, status: 200, json: async () => ({ decision: 'ALLOW', reason: 'ok' }) }; }) as unknown as typeof fetch;
+    const client = marketplaceAt(() => address, fetchImpl);
+    await expect(client.check({ token: 't', listingId: 'L' })).rejects.toThrow('not connected');
+    await expect(client.confirm('t')).rejects.toThrow('not connected');
+    await expect(client.reportError('t', 'x')).rejects.toThrow('not connected');
+    expect(calls).toEqual([]);
+    address = 'https://market.test';
+    expect((await client.check({ token: 't', listingId: 'L' })).decision).toBe('ALLOW');
+    address = 'https://other.test/';
+    await client.confirm('t');
+    expect(calls).toEqual(['https://market.test/api/delivery/check', 'https://other.test/api/delivery/confirm']);
   });
 });

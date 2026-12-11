@@ -11,6 +11,9 @@ const PASS_HEADERS = ['content-type', 'content-length', 'content-range', 'accept
 const JOB_PATH = /^\/(files|streams)\/[^/?#]+$/; // the only local addresses a job may name
 const JOB_ID = /^[0-9a-f-]{36}$/;
 
+// What the agent last heard from the relay. "refused" means the relay rejected this publisher's id or secret.
+export type RelayState = 'connected' | 'refused' | 'unreachable';
+
 export async function runAgent(opts: {
   relayUrl: string; // the relay, reached over HTTPS in a deployment
   publisherId: string;
@@ -19,11 +22,14 @@ export async function runAgent(opts: {
   localSecret?: string; // the delivery service's relaySecret, so it knows these requests come through the relay
   pollTimeoutMs?: number; // give up on a poll that got no answer at all (default 40 s) and connect again
   signal?: AbortSignal; // stops the agent
+  onState?: (state: RelayState) => void; // called when the state changes, not on every poll
 }) {
   const auth = { Authorization: `Bearer ${opts.secret}`, 'X-Publisher': opts.publisherId };
   const stopped = () => opts.signal?.aborted === true;
   const either = (...signals: (AbortSignal | undefined)[]) => AbortSignal.any(signals.filter((s): s is AbortSignal => s !== undefined));
   const relayHeaders: Record<string, string> = opts.localSecret ? { 'X-Relay-Secret': opts.localSecret } : {};
+  let state: RelayState | null = null;
+  const report = (next: RelayState) => { if (next !== state) { state = next; opts.onState?.(next); } };
 
   // One buyer request: fetch locally, upload the body to the relay as it is produced.
   async function serve(job: AgentJob) {
@@ -70,13 +76,16 @@ export async function runAgent(opts: {
     try {
       // A poll that gets no answer at all (the connection died silently) is abandoned and started again.
       const res = await fetch(`${opts.relayUrl}/agent/poll`, { headers: auth, signal: either(opts.signal, AbortSignal.timeout(opts.pollTimeoutMs ?? 40_000)) });
+      report(res.status === 200 || res.status === 204 ? 'connected' : res.status === 401 || res.status === 403 ? 'refused' : 'unreachable');
       if (res.status === 200) serve(await res.json() as AgentJob).catch(() => {}); // one failed job must not stop the agent
       else {
         await res.body?.cancel().catch(() => {}); // never leave an answer unread (see above)
         if (res.status !== 204) await new Promise((r) => setTimeout(r, 1000)); // refused or relay fault: do not spin
       }
     } catch {
-      if (!stopped()) await new Promise((r) => setTimeout(r, 1000)); // relay unreachable: try again shortly
+      if (stopped()) break;
+      report('unreachable');
+      await new Promise((r) => setTimeout(r, 1000)); // relay unreachable: try again shortly
     }
   }
 }

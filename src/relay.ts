@@ -17,13 +17,15 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import express from 'express';
-import { credentialOf, recheckInterval, type Marketplace } from './guard.js';
+import { attachmentFor, credentialOf, recheckInterval, type Marketplace } from './guard.js';
 
 const MAX_RELAY_BUFFER = 8 * 1024 * 1024; // rules §6: in-memory buffer per connection, at most 8 MB
 
 export interface RelayDeps {
   marketplace: Pick<Marketplace, 'check'>;
-  publishers: Record<string, string>; // publisher (seller) id -> the secret its agent presents
+  publishers?: Record<string, string>; // publisher (seller) id -> the secret its agent presents (hand-kept list)
+  // Edge Studio ADR 0046: asks the marketplace instead (src/relay-auth.ts). Tried when the list does not know the id.
+  checkPublisher?: (publisherId: string, secret: string) => Promise<boolean>;
   pollMs?: number; // how long an agent's poll waits for work before it is answered empty (default 10 s)
   jobTimeoutMs?: number; // how long a buyer waits for the seller to start answering (default 30 s)
   recheckMs?: number; // how often a relayed stream's entitlement is asked about again; at most 30 s
@@ -35,6 +37,7 @@ export interface RelayDeps {
 // A buyer's request on its way to a seller. It holds connections and headers, never payload.
 interface Job {
   id: string; publisherId: string; kind: 'files' | 'streams'; path: string; token: string; headers: Record<string, string>;
+  disposition: string; // from the buyer's link, never from the seller's response
   res: ServerResponse; timer: NodeJS.Timeout; recheck?: NodeJS.Timeout; upstream?: IncomingMessage; started: boolean;
 }
 // What is passed on of the seller's response headers; everything else is dropped.
@@ -76,11 +79,16 @@ export function createRelay(deps: RelayDeps) {
   // ---- Seller's agent. It proves who it is with the publisher's secret (compared in constant time).
   const agentOnly: express.RequestHandler = (req, res, next) => {
     const id = String(req.headers['x-publisher'] ?? '');
-    const given = Buffer.from(/^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '');
-    const expected = Buffer.from(Object.hasOwn(deps.publishers, id) && typeof deps.publishers[id] === 'string' ? deps.publishers[id] : '');
-    if (!expected.length || given.length !== expected.length || !timingSafeEqual(given, expected)) return res.status(401).json({ error: 'unauthorised' });
-    res.locals.publisherId = id;
-    next();
+    const secret = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? '';
+    const listed = deps.publishers && Object.hasOwn(deps.publishers, id) && typeof deps.publishers[id] === 'string' ? deps.publishers[id] : null;
+    const accept = () => { res.locals.publisherId = id; next(); };
+    if (listed !== null) {
+      const given = Buffer.from(secret), expected = Buffer.from(listed);
+      return expected.length && given.length === expected.length && timingSafeEqual(given, expected) ? accept() : res.status(401).json({ error: 'unauthorised' });
+    }
+    if (!deps.checkPublisher || !id || !secret) return res.status(401).json({ error: 'unauthorised' });
+    // The marketplace decides. If it cannot be asked, the agent is told to retry (503), not that it is refused.
+    deps.checkPublisher(id, secret).then((ok) => (ok ? accept() : res.status(401).json({ error: 'unauthorised' })), () => res.status(503).json({ error: 'cannot_check_publisher' }));
   };
   const describe = (job: Job) => ({ id: job.id, path: job.path, token: job.token, headers: job.headers });
 
@@ -125,7 +133,7 @@ export function createRelay(deps: RelayDeps) {
     for (const h of PASS_HEADERS) if (headers[h] !== undefined) buyer.setHeader(h, headers[h] as string);
     buyer.setHeader('cache-control', 'no-store');
     buyer.setHeader('x-content-type-options', 'nosniff');
-    if (job.kind === 'files') buyer.setHeader('content-disposition', 'attachment'); // saved, never shown as a page
+    if (job.kind === 'files') buyer.setHeader('content-disposition', job.disposition); // saved, never shown as a page
     // One response per connection: whatever a seller's agent sends can never spill into another buyer's response.
     buyer.setHeader('connection', 'close');
     clearTimeout(job.timer);
@@ -182,6 +190,7 @@ export function createRelay(deps: RelayDeps) {
       for (const h of ['range', 'last-event-id']) if (typeof req.headers[h] === 'string') headers[h] = req.headers[h] as string;
       const job: Job = {
         id: randomUUID(), publisherId, kind, token, headers, res, started: false, path: `/${kind}/${encodeURIComponent(listingId)}`,
+        disposition: attachmentFor(req.query.name),
         // The seller did not start answering in time: the buyer is told, and the job is dropped.
         timer: setTimeout(() => { finish(job); if (!res.headersSent) res.status(504).json({ error: 'publisher_timeout' }); }, jobTimeoutMs),
       };

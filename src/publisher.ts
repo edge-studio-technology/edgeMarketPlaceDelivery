@@ -14,7 +14,7 @@
 
 import { createReadStream, statSync } from 'node:fs';
 import express from 'express';
-import { deliveryGuard, recheckInterval, type GuardedRequest, type Marketplace } from './guard.js';
+import { attachmentFor, deliveryGuard, recheckInterval, type GuardedRequest, type Marketplace } from './guard.js';
 import { manifestOf, recordLines, type StreamSource } from './stream.js';
 
 export const MAX_FILE_BYTES = 100 * 1024 * 1024; // approved limit: 100 MB per file (TC-FR16-08)
@@ -35,6 +35,7 @@ export interface PublisherDeps {
   // Shared with this seller's relay agent (src/agent.ts): marks a request as coming through the relay and
   // authorises the agent's "the buyer got it" confirmation. Absent: no relay path.
   relaySecret?: string;
+  relayState?: () => string; // the relay agent's last state, shown on /health; absent when there is no relay path
 }
 
 // Why a file cannot be offered, or null. Checked when a seller configures a file and again before serving.
@@ -53,7 +54,7 @@ export function createPublisher(deps: PublisherDeps) {
   const recheckMs = recheckInterval(deps.recheckMs);
   const maxStreams = deps.maxStreamsPerCredential ?? 3;
 
-  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/health', (_req, res) => res.json({ status: 'ok', ...(deps.relayState && { relay: deps.relayState() }) }));
 
   // Nothing below is served over plain HTTP.
   app.use((req, res, next) => {
@@ -134,7 +135,7 @@ export function createPublisher(deps: PublisherDeps) {
     const expected = end - start + 1;
     res.set({
       'Content-Type': 'application/octet-stream', 'Content-Length': String(expected), 'Accept-Ranges': 'bytes',
-      'Content-Disposition': 'attachment', // a file is saved, never shown as a page
+      'Content-Disposition': attachmentFor(req.query.name), // a file is saved, never shown as a page
       'X-Content-SHA3-256': file.fingerprint, // the attested fingerprint of the whole file, so the buyer can verify it
     });
     // HEAD asks for the headers only (link previewers and mail scanners do this): nothing is delivered.

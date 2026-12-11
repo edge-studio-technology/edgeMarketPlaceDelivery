@@ -15,7 +15,7 @@ const CALL_TIMEOUT_MS = 10_000;
 export function startReporting(opts: {
   edgeStudioUrl: string; // Edge Studio's backend: https, or plain http only on this machine
   secret: string; // shared with Edge Studio for these local calls
-  sources: string[]; // the Edge Studio sources this service delivers for
+  sources: string[] | (() => string[]); // the Edge Studio sources this service delivers for (a getter when they change)
   publicUrl: string | null; // this service's public https origin, or null when it is reachable only through the relay
   lastDataAt?: (sourceId: string) => Date | null; // streams: when data last arrived from the source
   intervalMs?: number; // tests only; 30 s otherwise
@@ -23,7 +23,8 @@ export function startReporting(opts: {
   log?: (message: string) => void; // default console.error
   signal?: AbortSignal; // stops reporting
 }) {
-  if (!Array.isArray(opts.sources) || opts.sources.some((s) => typeof s !== 'string' || !s)) throw new Error('Configuration: "sources" must be a list of Edge Studio source ids');
+  if (typeof opts.sources !== 'function' && (!Array.isArray(opts.sources) || opts.sources.some((s) => typeof s !== 'string' || !s))) throw new Error('Configuration: "sources" must be a list of Edge Studio source ids');
+  const currentSources = typeof opts.sources === 'function' ? opts.sources : () => opts.sources as string[];
   const es = new URL(opts.edgeStudioUrl);
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(es.hostname);
   if (es.protocol !== 'https:' && !(es.protocol === 'http:' && local)) throw new Error('Configuration: EDGE_STUDIO_URL must be https, or plain http only on this machine');
@@ -74,7 +75,7 @@ export function startReporting(opts: {
 
   // Fixed rate: each beat starts every interval, whatever the previous one is still waiting for.
   const every = opts.intervalMs ?? HEARTBEAT_MS;
-  const tick = () => { if (!opts.signal?.aborted) void Promise.allSettled(opts.sources.map(forSource)); };
+  const tick = () => { if (!opts.signal?.aborted) void Promise.allSettled(currentSources().map(forSource)); };
   tick();
   const timer = setInterval(tick, every);
   opts.signal?.addEventListener('abort', () => clearInterval(timer), { once: true });

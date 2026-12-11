@@ -4,3 +4,7 @@ dist/
 .DS_Store
 graphify-out/.rebuild.lock
 test-results.json
+/.env.publisher
+/delivery-config.local.json
+/publisher-cas.pem
+/published-files/
