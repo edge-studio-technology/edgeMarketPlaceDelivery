@@ -34,3 +34,7 @@ prove (for example `TC-FR16-07`). Process rules are in the marketplace repositor
 Edge Studio installs the publisher itself (Edge Studio ADR 0046). To run it on its own, for development or without
 Edge Studio, see
 [`docs/PUBLISHER-COMPOSE.md`](docs/PUBLISHER-COMPOSE.md).
+
+## License
+
+This project is available under the [MIT License](LICENSE). Third-party dependencies retain their own licenses and notices.
